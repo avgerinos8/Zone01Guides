@@ -134,7 +134,6 @@
         }
 
         .status-sep {
-            margin: 0 3px;
             color: #4a5568;
         }
 
@@ -211,24 +210,31 @@
             letter-spacing: 0.5px;
         }
 
-        .seo-intro {
+        .secret-section {
             text-align: center;
-            margin: -12px auto 22px;
-            max-width: 720px;
+            color: #00ffff;
+            font-weight: 300;
+            font-size: calc(13px + 3 * var(--fluid-range) / 704);
+            letter-spacing: 2px;
+            margin: 6px 0 18px;
+            transform: scale(0.92, 1.18);
+            transform-origin: center;
+            text-shadow: 0 0 8px rgba(0, 255, 255, 0.2);
+            user-select: text;
+            -webkit-user-select: text;
         }
 
-        .site-heading {
-            font-size: calc(11px + 2 * var(--fluid-range) / 704);
-            font-weight: 500;
-            color: #94a3b8;
-            letter-spacing: 0.3px;
-            margin-bottom: 4px;
-        }
-
-        .site-subtitle {
-            font-size: calc(10px + 2 * var(--fluid-range) / 704);
-            color: #64748b;
-            line-height: 1.5;
+        .seo-intro {
+            position: absolute;
+            width: 1px;
+            height: 1px;
+            padding: 0;
+            margin: -1px;
+            overflow: hidden;
+            clip: rect(0, 0, 0, 0);
+            clip-path: inset(50%);
+            white-space: nowrap;
+            border: 0;
         }
 
         ul {
@@ -282,6 +288,8 @@
             border-radius: 5px;
             border: 1px solid rgba(99, 102, 241, 0.15);
             transition: all 0.25s ease;
+            white-space: nowrap;
+            flex-shrink: 0;
         }
 
         li a:hover .tag {
@@ -318,10 +326,30 @@
             transition: opacity 0.2s ease;
         }
 
+        .old-lesson .columns-container {
+            gap: 14px;
+        }
+
+        .old-lesson li {
+            min-width: 0;
+            margin-bottom: 10px;
+        }
+
+        .old-lesson li a {
+            padding: calc(8px + 2 * var(--fluid-range) / 704) calc(9px + 3 * var(--fluid-range) / 704);
+            gap: 8px;
+        }
+
+        .old-lesson li a span:first-child {
+            font-size: calc(11px + 1.5 * var(--fluid-range) / 704);
+        }
+
         .old-lesson .tag {
             color: #f472b6;
             border-color: rgba(244, 114, 182, 0.3);
             background: rgba(244, 114, 182, 0.08);
+            font-size: 0.68rem;
+            padding: 3px 7px;
         }
 
         .old-lesson li a:hover .tag {
@@ -330,9 +358,62 @@
             background: rgba(0, 255, 255, 0.05);
         }
 
+        .cheat-toggle-btn {
+            background: transparent;
+            border: none;
+            padding: 0;
+            font: inherit;
+            color: inherit;
+            letter-spacing: inherit;
+            cursor: pointer;
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+        }
+
+        .cheat-toggle-icon {
+            color: #f472b6;
+            font-weight: 600;
+            transition: color 0.15s ease;
+        }
+
+        .cheat-toggle-btn:hover .cheat-toggle-icon,
+        .cheat-toggle-btn:hover {
+            color: #00ffff;
+        }
+
+        .cheat-row {
+            display: grid;
+            grid-template-columns: repeat(3, minmax(0, 1fr));
+            gap: 10px;
+        }
+
+        .cheat-row[hidden] {
+            display: none;
+        }
+
+        .cheat-row li {
+            margin-bottom: 0;
+            min-width: 0;
+        }
+
+        .cheat-row li a {
+            padding: calc(8px + 2 * var(--fluid-range) / 704) calc(8px + 2 * var(--fluid-range) / 704);
+            gap: 6px;
+        }
+
+        .cheat-row li a span:first-child {
+            font-size: calc(10.5px + 1 * var(--fluid-range) / 704);
+        }
+
+        .cheat-row .tag {
+            font-size: 0.65rem;
+            padding: 2px 6px;
+        }
+
         .columns-container {
             display: grid;
-            grid-template-columns: 1fr 1fr;
+            grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
             gap: 24px;
             align-items: stretch;
         }
@@ -341,6 +422,7 @@
             display: flex;
             flex-direction: column;
             justify-content: space-between;
+            min-width: 0;
         }
 
         .module-group {
@@ -348,7 +430,8 @@
         }
 
         @media (max-width: 768px) {
-            .columns-container {
+            .columns-container,
+            .cheat-row {
                 grid-template-columns: 1fr;
             }
 
@@ -783,8 +866,8 @@
         <div class="allow-select">
             <header class="terminal-header">
                 <div class="status-line">
-                    <span class="status-item">ACCESS_LEVEL: <span class="cyan-text" id="learnerTrigger">LEARNER_</span></span><span class="status-sep">//</span><span class="status-item">CAMPUS: <a href="https://www.zone01.gr/" target="_blank" rel="noopener noreferrer" class="cyan-text">ZONE01 ATHENS</a></span><span class="status-sep">//</span><span class="status-item">AUTHOR: <a
-                        href="https://github.com/avgerinos8" target="_blank" rel="noopener noreferrer" class="cyan-text">avgerinos</a></span><span class="status-sep">//</span><span class="status-item">HOST: <a href="https://guides01.devs.surf/" target="_blank"
+                    <span class="status-item">ACCESS_LEVEL: <span class="cyan-text" id="learnerTrigger">LEARNER_</span></span> <span class="status-item"><span class="status-sep">//</span> CAMPUS: <a href="https://www.zone01.gr/" target="_blank" rel="noopener noreferrer" class="cyan-text">ZONE01 ATHENS</a></span> <span class="status-item"><span class="status-sep">//</span> AUTHOR: <a
+                        href="https://github.com/avgerinos8" target="_blank" rel="noopener noreferrer" class="cyan-text">avgerinos</a></span> <span class="status-item"><span class="status-sep">//</span> HOST: <a href="https://guides01.devs.surf/" target="_blank"
                         class="cyan-text clouds-toggle">guides01.devs.surf</a></span>
                 </div>
             </header>
@@ -808,8 +891,8 @@
 ╰─╴╰─╯╰─╯╵ ╵ ╵ ╵ ╵ ╵╰─╯   ╵  ╰─╯╵ ╵╶┴╯╵ ╵╵ ╵╰─╴╵ ╵ ╵ ╵╰─╯   ╵╰╴╰─╴╰─╯╵ ╵╰─╯╵ ╵   ╵ ╵╰─╴╶┴╯╵╵  ╵╰─╴╵ ╵</a></pre>
             </div>
 
-            <p style="margin-bottom: 24px; text-align: center;"><a href="https://www.zone01.gr/" target="_blank" rel="noopener noreferrer" class="prompt-link"><span class="prompt">student@zone01athens:~$</span> ls -la
-                --guides</a><span class="cursor" id="secretTrigger"></span>
+            <p style="margin-bottom: 24px; text-align: center;"><a href="https://www.zone01.gr/" target="_blank" rel="noopener noreferrer" class="prompt-link"><span class="prompt">student@zone01athens:~$</span></a> ls -la
+                --guides<span class="cursor" id="secretTrigger"></span>
             </p>
 
             <section class="seo-intro" aria-label="About Zone01 Athens Guides">
@@ -885,34 +968,62 @@
             </div>
         </div>
 
-        <!-- SECRET MENU (Ξεχωριστός τίτλος & λίστα) -->
+        <!-- SECRET MENU (Κατηγορίες, ενότητες & locked cheats) -->
         <h2 class="section-title secret-section" id="secretTitle" style="display: none;">SECRET MENU. NEW GUIDES UNDER
             DEVELOPMENT</h2>
-        <ul class="module-list old-lesson" id="oldModuleList" style="display: none;">
-            <li><a href="./welcome-to-main-curriculum.html"><span>&gt; ./Welcome_to_Zone01_Main_Curriculum</span><span class="tag">[GO] + [WORKSHOP]</span></a></li>
-            <li><a href="./go-reloaded-workshop.html"><span>&gt; ./Go_Reloaded_Workshop</span><span class="tag">[GO] +
-                        [WORKSHOP]</span></a></li>
-            <li><a href="./week3-examples-mobile.html"><span>&gt; ./Week3_Examples_Mobile</span><span
-                        class="tag">[MOBILE]</span></a></li>
-            <li><a href="./07-Networks.html"><span>&gt; ./07_network_cybersecurity</span><span class="tag">[GO] +
-                        [NETWORK]</span></a></li>
-            <li><a href="./js-piscine.html"><span>&gt; piscine JS all exercises</span><span
-                        class="tag">[piscine]</span></a></li>
-            <li><a href="./piscine_Go-Exam-Checkpoint.html"><span>&gt; Go Exam/Checkpoint All Exercises</span><span
-                        class="tag">[piscine]</span></a></li>
-            <li><a href="./piscine_JS-Exam-Checkpoint.html"><span>&gt; JS Exam/Checkpoint All Exercises</span><span
-                        class="tag">[piscine]</span></a></li>
-            <li><a href="./extra/API.html"><span>&gt; ./API</span><span class="tag">[GO]</span></a></li>
-            <li><a href="./11-lemin.html"><span>&gt; ./11_Lemin</span><span class="tag">[GO]</span></a></li>
-            <li><a href="./escape-codes.html"><span>&gt; ESCAPE CODES creator</span><span
-                        class="tag">[TOOL]</span></a></li>
-            <li><a href="https://avgerinos8.github.io/pixel-blasphemy/" target="_blank"><span>&gt; Pixel
-                        Blasphemy</span><span class="tag">[TOOL]</span></a></li>
-            <li><a href="https://ascii-art-web-wkaa.onrender.com/" target="_blank"><span>&gt; ASCII Art
-                        Web</span><span class="tag">[RENDER]</span></a></li>
-            <li><a href="https://streetsofregex.avgerinos-xe.workers.dev/" target="_blank"><span>&gt; Streets of
-                        Regex</span><span class="tag">[GAME]</span></a></li>
-        </ul>
+        <div class="module-list old-lesson" id="oldModuleList" style="display: none;">
+            <div class="columns-container">
+                <div class="column">
+                    <div class="module-group">
+                        <h2 class="section-title" style="margin-top: 0;">WORKSHOPS:</h2>
+                        <ul class="module-list">
+                            <li><a href="./welcome-to-main-curriculum.html"><span>&gt; Welcome to Main Curriculum</span><span class="tag">[WORKSHOP]</span></a></li>
+                            <li><a href="./go-reloaded-workshop.html"><span>&gt; GO Reloaded PRD Workshop</span><span class="tag">[WORKSHOP]</span></a></li>
+                        </ul>
+                    </div>
+
+                    <div class="module-group">
+                        <h2 class="section-title">GUIDES IN DEVELOPMENT:</h2>
+                        <ul class="module-list">
+                            <li><a href="./07-Networks.html"><span>&gt; ./07_Networks_Security</span><span class="tag">[INCOMPLETE]</span></a></li>
+                            <li><a href="./extra/API.html"><span>&gt; ./API</span><span class="tag">[INCOMPLETE]</span></a></li>
+                            <li><a href="./11-lemin.html"><span>&gt; ./11_Lemin</span><span class="tag">[INCOMPLETE]</span></a></li>
+                        </ul>
+                    </div>
+                </div>
+
+                <div class="column">
+                    <div class="module-group">
+                        <h2 class="section-title" style="margin-top: 0;">TOOLS &amp; UTILITIES:</h2>
+                        <ul class="module-list">
+                            <li><a href="./escape-codes.html"><span>&gt; ESCAPE CODES creator</span><span class="tag">[TOOL]</span></a></li>
+                            <li><a href="https://avgerinos8.github.io/pixel-blasphemy/" target="_blank" rel="noopener noreferrer"><span>&gt; Pixel Blasphemy</span><span class="tag">[TOOL]</span></a></li>
+                            <li><a href="https://ascii-art-web-wkaa.onrender.com/" target="_blank" rel="noopener noreferrer"><span>&gt; ASCII Art Web</span><span class="tag">[TOOL]</span></a></li>
+                        </ul>
+                    </div>
+
+                    <div class="module-group">
+                        <h2 class="section-title">GAMES:</h2>
+                        <ul class="module-list">
+                            <li><a href="https://streetsofregex.avgerinos-xe.workers.dev/" target="_blank" rel="noopener noreferrer"><span>&gt; Streets of Regex</span><span class="tag">[GAME]</span></a></li>
+                        </ul>
+                    </div>
+                </div>
+            </div>
+
+            <div class="module-group">
+                <h2 class="section-title">
+                    <button type="button" class="cheat-toggle-btn" id="cheatToggleBtn" aria-expanded="false" aria-controls="cheatRow">
+                        <span class="cheat-toggle-icon" id="cheatToggleIcon">[+]</span> PISCINE &amp; EXAM CHEATS:
+                    </button>
+                </h2>
+                <ul class="module-list cheat-row" id="cheatRow" hidden>
+                    <li><a href="./js-piscine.html"><span>&gt; JS Piscine Quests</span><span class="tag">[CHEAT]</span></a></li>
+                    <li><a href="./piscine_Go-Exam-Checkpoint.html"><span>&gt; Go Exam/Checkpoint</span><span class="tag">[CHEAT]</span></a></li>
+                    <li><a href="./piscine_JS-Exam-Checkpoint.html"><span>&gt; JS Exam/Checkpoint</span><span class="tag">[CHEAT]</span></a></li>
+                </ul>
+            </div>
+        </div>
     </main>
 
 
@@ -1300,6 +1411,22 @@ git config --global user.name {{username}}`;
                     closeModal();
                 }
             });
+
+            // ================================================================
+            // 8b. PISCINE & EXAM CHEATS TOGGLE ([+] / [-])
+            // ================================================================
+            const cheatToggleBtn = document.getElementById('cheatToggleBtn');
+            const cheatToggleIcon = document.getElementById('cheatToggleIcon');
+            const cheatRow = document.getElementById('cheatRow');
+            if (cheatToggleBtn && cheatToggleIcon && cheatRow) {
+                cheatToggleBtn.addEventListener('click', function (e) {
+                    e.stopPropagation();
+                    const isHidden = cheatRow.hidden;
+                    cheatRow.hidden = !isHidden;
+                    cheatToggleIcon.textContent = isHidden ? '[-]' : '[+]';
+                    cheatToggleBtn.setAttribute('aria-expanded', isHidden ? 'true' : 'false');
+                });
+            }
 
             // ================================================================
             // 9. COPY BUTTON
