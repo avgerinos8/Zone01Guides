@@ -5,13 +5,13 @@
         "Any future DFS/BFS visited-node grid, matrix traversal, or other 2D state-space visualization — the shared .vz-grid/.vz-grid-cell classes are generic enough to cover these without new CSS, only new JS logic per problem"
     ],
     "what_already_exists_reuse_dont_rewrite": {
-        "static/_viz-common.js": {
+        "static/vizJS/viz-common.js": {
             "exports": "A single global function: VizWaitFor(rootId, initFn)",
-            "what_it_solves": "The course template (static/script.js) builds ALL slide DOM lazily, inside initSlideDeck(), via contentEl.innerHTML = slide.html — NOT at the time addContent() is called, and NOT at the time any <script src> tag loads. A visualizer's own <script> tag runs at page load, long before its target markup exists in the DOM. Calling document.getElementById() at that point returns null, and code that doesn't account for this silently does nothing (no console error — just an empty box). This was root-caused by reading the actual static/script.js source directly (not assumed), specifically renderSlide() at the point where it does contentEl.innerHTML = slide.html for type:'content' slides.",
+            "what_it_solves": "The course template (static/script.js) builds ALL slide DOM inside initSlideDeck(), via contentEl.innerHTML = slide.html (synchronously up front for all slides, still AFTER <script src> tags in <head>/<body> execute). A visualizer's own <script> tag runs at page load, long before its target markup exists in the DOM. Calling document.getElementById() at that point returns null, and code that doesn't account for this silently does nothing (no console error — just an empty box).",
             "how_to_use": "Wrap your entire visualizer's init logic in VizWaitFor('your-root-id', function(root) { ...your code... }). It fires initFn exactly once, either immediately (if the root id already exists when your script runs) or as soon as a MutationObserver detects it appearing in document.body's subtree. This is REQUIRED for every future visualizer on this template — do not write a bare document.getElementById() + immediate use pattern, it WILL fail intermittently/silently depending on script tag placement.",
             "does_not_provide": "Any step/state/render logic whatsoever. Each visualizer designs its own steps array shape, its own render() function, its own event wiring. This was an explicit user decision this round — no shared 'step engine' convention exists or is planned; keep it that way unless the user asks for one."
         },
-        "static/_viz-common.css": {
+        "static/viz-style.css": {
             "for_1d_array_index_based_visualizers": {
                 "classes": [
                     ".vz-controls",
@@ -21,18 +21,18 @@
                     ".vz-cell"
                 ],
                 "pattern": "One .vz-pointer-row PER pointer (left, right, i, j, etc.) sitting above a single .vz-array-row, so multiple pointers never visually collide even when pointing at the same or adjacent index. Fill both via JS: create one .vz-cell child per data element in the array row, one .vz-pointer-cell child (same count, same order) per pointer row, and set .textContent on the correct index's pointer-cell to show/hide the pointer label per step.",
-                "already_proven_in": "The sliding-window visualizer (static/_viz-sliding-window.js) — copy its cell-building loop pattern for any new 1D-array visualizer (e.g. two-pointer problems, single-array traversal problems)."
+                "already_proven_in": "The sliding-window visualizer (static/vizJS/viz-sliding-window.js) — copy its cell-building loop pattern for any new 1D-array visualizer (e.g. two-pointer problems, single-array traversal problems)."
             },
-            "for_2d_grid_visualizers_not_yet_used": {
+            "for_2d_grid_visualizers": {
                 "classes": [
                     ".vz-grid",
                     ".vz-grid-cell"
                 ],
                 "pattern": "Single <div class=\"vz-grid\" style=\"--vz-grid-cols:N\"> containing exactly rows*N .vz-grid-cell children in row-major order (no per-row wrapper divs needed — CSS grid handles the wrapping via the --vz-grid-cols custom property). For a 9x9 Sudoku board, --vz-grid-cols:9 and 81 .vz-grid-cell children.",
-                "status": "Written and included in _viz-common.css this round but NOT YET used/tested by any real visualizer — verify it renders as expected when the Sudoku (or other 2D) visualizer is actually built, since it has not been exercised end-to-end the way the 1D array classes have."
+                "status": "Proven in production (e.g. viz-loops.js, viz-nqueens.js, viz-sudoku.js)."
             },
             "shared_by_both_1d_and_2d": {
-                "highlight_states": ".vz-highlight-a / .vz-highlight-b / .vz-highlight-c — apply to EITHER .vz-cell or .vz-grid-cell. These are deliberately semantic-agnostic (not named things like 'in-window' or 'just-added') so each new visualizer can assign its own meaning: e.g. sliding window uses a=inside current window, b=just added, c=just removed; a Sudoku backtracker might use a=cell being tried, b=constraint conflict, c=committed/confirmed value. Do not rename these globally to fit one visualizer's semantics — if a 4th/5th state is needed, add .vz-highlight-d/-e following the same pattern, or override just for that one visualizer's own <style> scoped to its root id.",
+                "highlight_states": ".vz-highlight-a / .vz-highlight-b / .vz-highlight-c — apply to EITHER .vz-cell or .vz-grid-cell. These are deliberately semantic-agnostic (not named things like 'in-window' or 'just-added') so each new visualizer can assign its own meaning: e.g. sliding window uses a=inside current window, b=just added, c=just removed; a Sudoku backtracker might use a=cell being tried, b=constraint conflict, c=committed/confirmed value. Do not rename or modify these existing global classes — append new uniquely prefixed classes (e.g. .vz<name>-*) or scope rules under #your-root-id if extra states are needed.",
                 "diff_badge": ".vz-diff-badge (+ .vz-show / .vz-positive / .vz-negative modifier classes) — a floating top-right badge for showing a delta/change value (e.g. '+12', '-3'). Needs position:relative on some ancestor (the sliding-window visualizer puts it via inline style on a .quiz-code-block wrapper — reuse that same trick, or apply position:relative to a .vz-grid wrapper for 2D use).",
                 "state_value_highlight": ".vz-state-hl — pairs with the course's own .gs-def (inside .glossary-strip/.gs-pill) or any other value-holding element, to mark 'this value just changed this step' in a state/variables panel."
             }
@@ -46,10 +46,10 @@
         }
     },
     "workflow_for_the_next_visualizer": [
-        "1. Confirm static/_viz-common.js and static/_viz-common.css are already <script src>/<link>'d into the target HTML file (index.html or the relevant NN-go-NN.html) — if this is a NEW course file that hasn't included them yet, add both, common.js loaded before any _viz-<name>.js file that uses VizWaitFor",
+        "1. Confirm static/vizJS/viz-common.js and static/viz-style.css are already <script src>/<link>'d into the target HTML file (the relevant NN-topic.html) — if this is a lesson that hasn't included them yet, add both, viz-common.js loaded before any static/vizJS/viz-<name>.js file that uses VizWaitFor",
         "2. Design the specific algorithm's step sequence FIRST in a scratch Python/Node script — build the full steps array, hand-verify the final state against a known-correct trace, BEFORE writing any HTML/CSS/JS. This caught real bugs in past rounds (wrong table columns, wrong dataset) and is worth repeating every time.",
-        "3. Write the HTML snippet: a root container with a unique id (e.g. '<name>-viz'), reusing .reset-quiz-btn/.quiz-code-block/.glossary-strip/.vz-* classes wherever they fit; only add new one-off CSS for things genuinely not covered by _viz-common.css or the course's native classes",
-        "4. Write static/_viz-<name>.js: wrap everything in VizWaitFor('<name>-viz', function(root) { ... }). Build the steps array, write render(), wire prev/next buttons, call render() once at the end — same shape as _viz-sliding-window.js, but feel free to diverge in step-object shape/field names as the problem demands (no shared step-engine contract to conform to)",
+        "3. Write the HTML snippet: a root container with a unique id (e.g. '<name>-viz'), reusing .reset-quiz-btn/.quiz-code-block/.glossary-strip/.vz-* classes wherever they fit; append new uniquely prefixed CSS rules to static/viz-style.css (or scoped to #<name>-viz) ONLY for things genuinely not covered by existing classes — NEVER alter existing JS or existing CSS classes",
+        "4. Write static/vizJS/viz-<name>.js: wrap everything in VizWaitFor('<name>-viz', function(root) { ... }). Build the steps array, write render(), wire prev/next buttons, call render() once at the end — same shape as viz-sliding-window.js, but feel free to diverge in step-object shape/field names as the problem demands (no shared step-engine contract to conform to)",
         "5. Test headless before delivering: use jsdom (or equivalent) to simulate the REAL page timing — load the visualizer's JS into an EMPTY page first, THEN insert the HTML snippet via innerHTML= (this reproduces the actual initSlideDeck()/renderSlide() timing, not just a naive 'load HTML then script' order which would mask the exact bug this boilerplate exists to prevent). Click through the full step sequence in both directions, verify final state matches the hand-verified trace from step 2, verify prev/next disabled states at both boundaries."
     ],
     "explicit_user_decisions_to_respect_going_forward": [

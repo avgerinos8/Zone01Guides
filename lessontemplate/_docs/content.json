@@ -35,24 +35,24 @@
     }
   },
   "code_coloring_two_methods": {
-    "method_1_manual_tok_spans": {
-      "when": "Use inside addContent() — this is the ONLY coloring method available here, there is no auto/class-based highlighter path for addContent's pre>code (that shortcut only exists for addFillBlank's item.lang).",
-      "how": "Hand-wrap individual words/tokens in <span class=\"tok-kw\">, <span class=\"tok-type\">, <span class=\"tok-str\">, <span class=\"tok-com\">, <span class=\"tok-num\">, <span class=\"tok-func\">.",
-      "example": "<pre><code><span class=\"tok-kw\">func</span> <span class=\"tok-func\">main</span>() {\n  <span class=\"tok-kw\">var</span> x <span class=\"tok-type\">int</span> = <span class=\"tok-num\">42</span>\n  <span class=\"tok-com\">// prints x</span>\n  fmt.<span class=\"tok-func\">Println</span>(<span class=\"tok-str\">\"hello\"</span>)\n}</code></pre>",
-      "escaping": "Escape < > & as &lt; &gt; &amp; anywhere in the raw code text that is not one of your own tok-* spans — this sits inside real HTML, unescaped angle brackets get silently swallowed as unknown tags before anyone ever sees them as code."
-    },
-    "method_2_auto_lang_class": {
-      "when": "This works INSIDE addContent() too (highlighter.js's MutationObserver watches the whole page, not just fillblank output) — put class=\"lang-go\" (or js/html/css/bash/docker/yml/json/generic) directly on the <code> element and it colors itself automatically at runtime, using the exact same tok-* colors as method 1.",
+    "method_1_auto_lang_class": {
+      "when": "DEFAULT for all code blocks inside addContent() — static/highlighter.js runs automatically via a MutationObserver on the whole page. Put class=\"lang-go\" (or js/html/css/bash/docker/yml/json/generic) directly on the <code> element and it colors itself automatically at runtime.",
       "how": "<pre><code class=\"lang-go\">func main() {\n  var x int = 42\n  // prints x\n  fmt.Println(\"hello\")\n}</code></pre>",
       "languages": "go | js | html | css | bash | docker | yml | json | generic. `generic` only grays out line comments (#, //, --, ;) for languages without a dedicated tokenizer above.",
-      "escaping": "Same rule as method 1 — escape < > & as &lt; &gt; &amp; in the raw text (this is the TEXT the highlighter reads via textContent before recoloring it, so it must already be valid/escaped HTML text going in).",
+      "escaping": "Escape < > & as &lt; &gt; &amp; in the raw code text (this is the TEXT the highlighter reads via textContent before recoloring it, so it must already be valid/escaped HTML text going in).",
       "bash_placeholder_gotcha": "For lang-bash specifically, a placeholder like <container-name> must be written as &lt;container-name&gt; in the source HTML — otherwise the browser silently eats it as an unknown tag before the highlighter ever runs, and it disappears entirely. The highlighter then colors escaped placeholder segments distinctly once they survive as real text.",
-      "which_to_prefer": "Method 2 (class=\"lang-*\") is less typing and preferred by default for whole code blocks. Fall back to method 1 (manual tok-* spans) only for cases the tokenizer doesn't handle well, or to selectively color just a few specific words rather than a whole block."
+      "preserved_line_wrappers": "Line-level <span class=\"ln-...\"> wrappers (containing whole lines) are preserved by highlighter.js around their highlighted inner content."
+    },
+    "method_2_manual_tok_spans": {
+      "when": "RARE FALLBACK ONLY — use manual spans ONLY in exceptional cases where static/highlighter.js does not support or cannot cleanly color a special snippet (almost never needed).",
+      "how": "Hand-wrap individual words/tokens in <span class=\"tok-kw\">, <span class=\"tok-type\">, <span class=\"tok-str\">, <span class=\"tok-com\">, <span class=\"tok-num\">, <span class=\"tok-func\">.",
+      "example": "<pre><code><span class=\"tok-kw\">func</span> <span class=\"tok-func\">main</span>() {\n  <span class=\"tok-kw\">var</span> x <span class=\"tok-type\">int</span> = <span class=\"tok-num\">42</span>\n  <span class=\"tok-com\">// prints x</span>\n  fmt.<span class=\"tok-func\">Println</span>(<span class=\"tok-str\">\"hello\"</span>)\n}</code></pre>",
+      "escaping": "Escape < > & as &lt; &gt; &amp; anywhere in the raw code text outside your tok-* spans."
     }
   },
   "spoiler_minigame": {
     "purpose": "A drag-to-reveal block, typically hiding a model-answer code snippet the learner should attempt themselves first.",
-    "markup": "<div class=\"spoiler\">\n  <div class=\"spoiler-lock\"><span>Drag to reveal →</span></div>\n  <pre><code>...hidden content, plain or with tok-*/lang-* coloring as usual...</code></pre>\n</div>",
+    "markup": "<div class=\"spoiler\">\n  <div class=\"spoiler-lock\"><span>Drag to reveal →</span></div>\n  <pre><code class=\"lang-go\">...hidden content, auto-highlighted via class=\"lang-*\" (escape &lt; &gt; &amp;)...</code></pre>\n</div>",
     "behavior": "Diagonal-striped locked look. Unlocks ONLY on an actual drag past ~40% of the block's width — a plain click/tap does nothing. Works with both mouse (Pointer Events) and touch. Fully automatic (decorateSpoilers() wires it up), no extra JS needed from the content author.",
     "known_limitation": "Reveal state is NOT persisted to localStorage — a revealed spoiler resets back to locked on page reload. This is a known/accepted limitation, not a bug to work around."
   },

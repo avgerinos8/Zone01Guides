@@ -215,10 +215,33 @@
         }
 
         html {
-            background-color: #0d0e12;
-            scrollbar-gutter: stable;
             max-width: 100%;
             overflow-x: clip;
+            padding-left: calc(100vw - 100%);
+        }
+
+        html::-webkit-scrollbar {
+            width: 8px;
+        }
+
+        html::-webkit-scrollbar-track {
+            background: transparent;
+        }
+
+        html::-webkit-scrollbar-thumb {
+            background: rgba(99, 102, 241, 0.35);
+            border-radius: 99px;
+        }
+
+        html::-webkit-scrollbar-thumb:hover {
+            background: rgba(0, 255, 255, 0.5);
+        }
+
+        @supports not selector(::-webkit-scrollbar) {
+            html {
+                scrollbar-width: thin;
+                scrollbar-color: rgba(99, 102, 241, 0.35) transparent;
+            }
         }
 
         body {

@@ -3056,6 +3056,269 @@ func main() {
 	}
 }
 </code></pre>
+
+<h2>Τι πρόβλημα λύνει το <code>context</code> (και γιατί δεν φτάνει το <code>time.After</code>)</h2>
+<p>Στην Ενότητα 7 είδαμε πώς ένα <code>select</code> με <code>time.After</code> βάζει χρονικό όριο στην αναμονή μας. Αυτό προστατεύει τη <code>main</code> (ή έναν server) από το να περιμένει για πάντα, αλλά αφήνει ένα πρόβλημα ανοιχτό: <strong>η goroutine που ξεκίνησε την εργασία δεν μαθαίνει ποτέ ότι σταματήσαμε να περιμένουμε</strong>.</p>
+<p>Υπόθεσε ότι η <code>main</code> ξεκινά <code>go func() { errCh &lt;- doWork() }()</code> πάνω σε unbuffered channel και φεύγει στο <code>1s</code> επειδή χτύπησε το <code>time.After(1 * time.Second)</code>. Στα <code>3s</code> το <code>doWork()</code> τελειώνει, προσπαθεί να κάνει <code>errCh &lt;- ...</code> και μπλοκάρει για πάντα γιατί δεν υπάρχει πια receiver — ένα κλασικό <strong>goroutine leak</strong>. Ακόμα και με buffer, η goroutine ξόδεψε 2 επιπλέον δευτερόλεπτα CPU, μνήμης και βάσης δεδομένων για ένα αποτέλεσμα που κανείς δεν θα διαβάσει. Αυτό ακριβώς αφήσαμε εκκρεμές και στην Ενότητα 6 (<em>«The first response wins»</em>).</p>
+<p>Η Go δεν παρέχει μηχανισμό για να «σκοτώσεις» βίαια μια goroutine απ' έξω, επειδή μια απότομη διακοπή θα μπορούσε να αφήσει αρχεία ανοιχτά, συνδέσεις σε εκκρεμότητα ή mutexes κλειδωμένα. Αντί γι' αυτό χρησιμοποιεί <strong>συνεργατική ακύρωση (cooperative cancellation)</strong>: ο καλών περνάει ένα <code>context.Context</code> και η goroutine ελέγχει το <code>ctx.Done()</code> για να σταματήσει ομαλά μόνη της.</p>
+
+<h2>Ανατομία του κώδικα — Τι συμβαίνει βήμα-βήμα</h2>
+<div class="grid2">
+  <div class="card">
+    <h3>1. <code>context.Background()</code></h3>
+    <p>Είναι το κενό, αρχικό context από όπου ξεκινάει κάθε δέντρο context (συνήθως στη <code>main</code> ή στην αρχή ενός request). Δεν έχει timeout, δεν μεταφέρει τιμές και δεν ακυρώνεται ποτέ. (Υπάρχει και το <code>context.TODO()</code>, μόνο ως προσωρινός δείκτης όταν ακόμα σχεδιάζεις τον κώδικα και δεν ξέρεις από πού θα έρθει το <code>ctx</code>.)</p>
+  </div>
+  <div class="card">
+    <h3>2. <code>context.WithTimeout(..., 1*time.Second)</code></h3>
+    <p>Δημιουργεί ένα νέο παιδί-context (<code>ctx</code>) με εσωτερικό χρονόμετρο 1 δευτερολέπτου και επιστρέφει μαζί ένα <code>cancel</code> function. Το <code>ctx</code> ακυρώνεται είτε <strong>αυτόματα</strong> μόλις περάσει το <code>1s</code>, είτε <strong>νωρίτερα</strong> αν κάποιος καλέσει <code>cancel()</code>.</p>
+  </div>
+  <div class="card">
+    <h3>3. Γιατί είναι υποχρεωτικό το <code>defer cancel()</code></h3>
+    <p>Αν το <code>slowTask</code> τελειώσει σε <code>300ms</code> αντί για <code>3s</code>, το εσωτερικό χρονόμετρο του <code>1s</code> (ή <code>5m</code> σε ένα πραγματικό API) θα έμενε ζωντανό στη μνήμη μέχρι να λήξει. Το <code>defer cancel()</code> της Ενότητας 4 το σταματά και ελευθερώνει τους πόρους του ακαριαία μόλις επιστρέψει η <code>main</code>. Αν το timeout έχει ήδη περάσει, η κλήση <code>cancel()</code> απλώς δεν κάνει τίποτα.</p>
+  </div>
+  <div class="card">
+    <h3>4. <code>ctx.Done()</code> και <code>ctx.Err()</code></h3>
+    <p>Η μέθοδος <code>ctx.Done()</code> επιστρέφει ένα receive-only channel τύπου <code>&lt;-chan struct{}</code>. Όσο το context είναι ενεργό, η ανάγνωση από αυτό μπλοκάρει και το <code>ctx.Err()</code> επιστρέφει <code>nil</code>. Μόλις ακυρωθεί, το channel κλείνει και το <code>ctx.Err()</code> εξηγεί τον λόγο: <code>context.DeadlineExceeded</code> αν έληξε ο χρόνος, ή <code>context.Canceled</code> αν κλήθηκε το <code>cancel()</code>.</p>
+  </div>
+</div>
+
+<div class="callout good">
+  <span class="tag">Το αναγνωρίζεις; — Ενότητα 7 (Broadcast με close)</span>
+  <p>Το <code>ctx.Done()</code> δεν είναι κάτι μυστηριώδες: είναι ακριβώς το <strong>1-to-N broadcast pattern</strong> της Ενότητας 7. Κανείς δεν στέλνει τιμή μέσα στο <code>ctx.Done()</code>. Όταν έρθει η ώρα της ακύρωσης, το πακέτο <code>context</code> καλεί <code>close()</code> πάνω στο channel, οπότε <strong>όλες</strong> οι goroutines που περιμένουν στο <code>&lt;-ctx.Done()</code> ξεμπλοκάρουν ταυτόχρονα και παίρνουν το zero value <code>struct{}{}</code>.</p>
+</div>
+
+<h2>Χρονοδιάγραμμα εκτέλεσης: Timeout vs Έγκαιρη ολοκλήρωση</h2>
+<p>Η ίδια ακριβώς <code>slowTask</code> συμπεριφέρεται τελείως διαφορετικά ανάλογα με το ποιο από τα δύο <code>case</code> του <code>select</code> θα ενεργοποιηθεί πρώτο πάνω στον άξονα του χρόνου:</p>
+
+<svg viewBox="0 0 560 210" style="width:100%;max-width:760px;height:auto;margin:1.5rem auto;display:block;color:inherit;" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Σύγκριση σε άξονα χρόνου: με διάρκεια 3 δευτερολέπτων το context timeout ακυρώνει στο 1 δευτερόλεπτο, ενώ με 300 χιλιοστά του δευτερολέπτου ολοκληρώνεται νωρίς και το defer cancel ελευθερώνει το χρονόμετρο">
+  <defs>
+    <marker id="figCtxArrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+      <path d="M 0 0 L 10 5 L 0 10 z" fill="currentColor"/>
+    </marker>
+  </defs>
+
+  <text x="254" y="18" text-anchor="middle" font-family="system-ui, sans-serif" font-size="12" fill="var(--wrong)">1s: ctx.Done() κλείνει</text>
+  <line x1="254" y1="24" x2="254" y2="88" stroke="var(--wrong)" stroke-width="1.5" stroke-dasharray="4 3"/>
+
+  <text x="104" y="51" text-anchor="end" font-family="Menlo, Consolas, monospace" font-size="11.5" fill="currentColor">duration=3s</text>
+  <text x="104" y="67" text-anchor="end" font-family="system-ui, sans-serif" font-size="11" fill="currentColor" fill-opacity="0.7">timeout 1s</text>
+  <rect x="114" y="40" width="140" height="30" rx="5" fill="var(--hl-go, rgba(96, 165, 214, .22))" stroke="var(--hl-go-line, rgba(120, 185, 230, .85))" stroke-width="1.5"/>
+  <text x="184" y="59" text-anchor="middle" font-family="system-ui, sans-serif" font-size="12" fill="currentColor">τρέχει (0s–1s)</text>
+
+  <rect x="254" y="40" width="280" height="30" rx="5" fill="var(--hl-wait, rgba(198, 64, 64, .16))" stroke="var(--wrong)" stroke-opacity="0.6" stroke-width="1.5" stroke-dasharray="5 4"/>
+  <text x="394" y="59" text-anchor="middle" font-family="system-ui, sans-serif" font-size="11.5" fill="currentColor" fill-opacity="0.9">ακυρώθηκε στο 1s (δεν περιμένει έως 3s)</text>
+  <circle cx="254" cy="55" r="4.5" fill="var(--wrong)"/>
+
+  <text x="104" y="121" text-anchor="end" font-family="Menlo, Consolas, monospace" font-size="11.5" fill="currentColor">duration=300ms</text>
+  <text x="104" y="137" text-anchor="end" font-family="system-ui, sans-serif" font-size="11" fill="currentColor" fill-opacity="0.7">timeout 1s</text>
+  <rect x="114" y="110" width="42" height="30" rx="5" fill="rgba(var(--correct-rgb), 0.22)" stroke="var(--correct)" stroke-width="1.5"/>
+  <circle cx="156" cy="125" r="4.5" fill="var(--correct)"/>
+  <text x="168" y="122" text-anchor="start" font-family="system-ui, sans-serif" font-size="12" fill="currentColor">0.3s: ολοκληρώθηκε (επιστρέφει nil)</text>
+  <text x="168" y="138" text-anchor="start" font-family="system-ui, sans-serif" font-size="11.5" fill="currentColor" fill-opacity="0.78">το defer cancel() σταματά το 1s timer νωρίς</text>
+
+  <line x1="114" y1="174" x2="548" y2="174" stroke="currentColor" stroke-width="1.5" stroke-opacity="0.7" marker-end="url(#figCtxArrow)"/>
+  <line x1="114" y1="174" x2="114" y2="180" stroke="currentColor" stroke-width="1.5" stroke-opacity="0.7"/>
+  <line x1="254" y1="174" x2="254" y2="180" stroke="currentColor" stroke-width="1.5" stroke-opacity="0.7"/>
+  <line x1="394" y1="174" x2="394" y2="180" stroke="currentColor" stroke-width="1.5" stroke-opacity="0.7"/>
+  <line x1="534" y1="174" x2="534" y2="180" stroke="currentColor" stroke-width="1.5" stroke-opacity="0.7"/>
+  <text x="114" y="196" text-anchor="middle" font-family="system-ui, sans-serif" font-size="12" fill="currentColor" fill-opacity="0.75">0s</text>
+  <text x="254" y="196" text-anchor="middle" font-family="system-ui, sans-serif" font-size="12" fill="currentColor" fill-opacity="0.75">1s</text>
+  <text x="394" y="196" text-anchor="middle" font-family="system-ui, sans-serif" font-size="12" fill="currentColor" fill-opacity="0.75">2s</text>
+  <text x="534" y="196" text-anchor="middle" font-family="system-ui, sans-serif" font-size="12" fill="currentColor" fill-opacity="0.75">3s</text>
+</svg>
+
+<p>Ας παρακολουθήσουμε βήμα-βήμα την εκτέλεση του παραπάνω προγράμματος με <code>duration = 3*time.Second</code>:</p>
+
+<div tabindex="0" role="region" aria-label="Βήμα-βήμα εκτέλεση του παραδείγματος Context Timeout" style="overflow-x:auto;max-width:100%;margin:16px 0;">
+  <table style="width:100%;border-collapse:collapse;font-size:14.5px;">
+    <thead>
+      <tr style="border-bottom:2px solid rgba(var(--ink-rgb),0.25);text-align:left;">
+        <th scope="col" style="padding:10px 12px;font-family:var(--font-mono);color:var(--accent);white-space:nowrap;">Χρόνος</th>
+        <th scope="col" style="padding:10px 12px;font-family:var(--font-mono);color:var(--accent);">Κατάσταση <code>ctx.Done()</code></th>
+        <th scope="col" style="padding:10px 12px;font-family:var(--font-mono);color:var(--accent);">Τι εκτελείται</th>
+      </tr>
+    </thead>
+    <tbody>
+      <tr style="border-bottom:1px solid rgba(var(--ink-rgb),0.12);">
+        <td style="padding:10px 12px;font-family:var(--font-mono);white-space:nowrap;">t = 0.0s</td>
+        <td style="padding:10px 12px;">Ανοιχτό (μπλοκάρει) · <code>ctx.Err() == nil</code></td>
+        <td style="padding:10px 12px;">Το <code>WithTimeout</code> ξεκινά χρονόμετρο <code>1s</code>, το <code>defer cancel()</code> καταγράφεται, εκτυπώνεται <code>Starting task...</code>.</td>
+      </tr>
+      <tr style="border-bottom:1px solid rgba(var(--ink-rgb),0.12);">
+        <td style="padding:10px 12px;font-family:var(--font-mono);white-space:nowrap;">0.0s – 1.0s</td>
+        <td style="padding:10px 12px;">Ανοιχτό (μπλοκάρει)</td>
+        <td style="padding:10px 12px;">Η <code>slowTask</code> περιμένει στο <code>select</code> ταυτόχρονα το <code>time.After(3s)</code> και το <code>ctx.Done()</code>.</td>
+      </tr>
+      <tr style="border-bottom:1px solid rgba(var(--ink-rgb),0.12);">
+        <td style="padding:10px 12px;font-family:var(--font-mono);white-space:nowrap;">t = 1.0s</td>
+        <td style="padding:10px 12px;">Κλείνει αυτόματα · <code>DeadlineExceeded</code></td>
+        <td style="padding:10px 12px;">Το timeout <code>1s</code> λήγει. Το <code>select</code> διαλέγει <code>case &lt;-ctx.Done():</code>, εκτυπώνει <code>Task aborted...</code> και επιστρέφει <code>ctx.Err()</code>.</td>
+      </tr>
+      <tr style="border-bottom:1px solid rgba(var(--ink-rgb),0.12);">
+        <td style="padding:10px 12px;font-family:var(--font-mono);white-space:nowrap;">t = 1.0s (μετά)</td>
+        <td style="padding:10px 12px;">Ήδη κλειστό</td>
+        <td style="padding:10px 12px;">Η <code>main</code> λαμβάνει <code>err != nil</code>, εκτυπώνει <code>Error: context deadline exceeded</code> και επιστρέφει.</td>
+      </tr>
+      <tr>
+        <td style="padding:10px 12px;font-family:var(--font-mono);white-space:nowrap;">Έξοδος main</td>
+        <td style="padding:10px 12px;">Ήδη κλειστό</td>
+        <td style="padding:10px 12px;">Εκτελείται το <code>defer cancel()</code> — ασφαλής καθαρισμός, χωρίς επιπλέον παρενέργεια.</td>
+      </tr>
+    </tbody>
+  </table>
+</div>
+
+<pre><code class="lang-generic">// Exact terminal output for the code above (takes ~1 second, not 3):
+Starting task...
+Task aborted due to context cancellation.
+Error: context deadline exceeded</code></pre>
+
+<h2>Η ακύρωση μεταδίδεται μόνο προς τα κάτω (Context Tree)</h2>
+<p>Γι' αυτό περνάμε πάντα το <code>ctx context.Context</code> ως <strong>πρώτο όρισμα</strong> σε κάθε function που το χρειάζεται. Όταν μια function δημιουργεί ένα υπο-context (π.χ. <code>subCtx, subCancel := context.WithTimeout(ctx, 500*time.Millisecond)</code>) περνώντας το γονικό <code>ctx</code> αντί για <code>context.Background()</code>, τα contexts συνδέονται σε δέντρο:</p>
+
+<div class="grid2">
+  <div class="card">
+    <h3>Parent ακυρώνεται → Παιδιά ακυρώνονται</h3>
+    <p>Αν το εξωτερικό <code>ctx</code> λήξει ή κληθεί η <code>cancel()</code> του, <strong>όλα</strong> τα παράγωγα <code>subCtx</code> κλείνουν ακαριαία, ακόμα κι αν το δικό τους timeout δεν είχε λήξει ακόμα.</p>
+  </div>
+  <div class="card">
+    <h3>Παιδί ακυρώνεται → Parent παραμένει ενεργό</h3>
+    <p>Αν καλέσεις <code>subCancel()</code> (ή λήξει το timeout μόνο του <code>subCtx</code>), ακυρώνεται μόνο αυτό το κλαδί. Το γονικό <code>ctx</code> και τα αδερφικά contexts συνεχίζουν κανονικά.</p>
+  </div>
+</div>
+
+<h2>Πέρα από τα Timeouts: Τα εργαλεία του πακέτου <code>context</code></h2>
+<p>Το <code>context.WithTimeout</code> καλύπτει τις προθεσμίες διάρκειας, αλλά το πακέτο προσφέρει ένα μικρό σύνολο από συγγενικά εργαλεία για κάθε περίπτωση:</p>
+
+<div tabindex="0" role="region" aria-label="Σύγκριση constructors του πακέτου context" style="overflow-x:auto;max-width:100%;margin:16px 0;">
+  <table style="width:100%;border-collapse:collapse;font-size:14.5px;">
+    <thead>
+      <tr style="border-bottom:2px solid rgba(var(--ink-rgb),0.25);text-align:left;">
+        <th scope="col" style="padding:10px 12px;font-family:var(--font-mono);color:var(--accent);white-space:nowrap;">Εργαλείο</th>
+        <th scope="col" style="padding:10px 12px;font-family:var(--font-mono);color:var(--accent);">Τι κάνει</th>
+        <th scope="col" style="padding:10px 12px;font-family:var(--font-mono);color:var(--accent);">Πότε το προτιμάς</th>
+      </tr>
+    </thead>
+    <tbody>
+      <tr style="border-bottom:1px solid rgba(var(--ink-rgb),0.12);">
+        <td style="padding:10px 12px;font-family:var(--font-mono);white-space:nowrap;"><code>context.Background()</code></td>
+        <td style="padding:10px 12px;">Κενό root context, δεν ακυρώνεται ποτέ.</td>
+        <td style="padding:10px 12px;">Στην κορυφή της αλυσίδας (<code>main</code>, background workers).</td>
+      </tr>
+      <tr style="border-bottom:1px solid rgba(var(--ink-rgb),0.12);">
+        <td style="padding:10px 12px;font-family:var(--font-mono);white-space:nowrap;"><code>context.WithTimeout(parent, d)</code></td>
+        <td style="padding:10px 12px;">Ακυρώνεται μετά από διάρκεια <code>d</code> ή με <code>cancel()</code>.</td>
+        <td style="padding:10px 12px;">HTTP requests, DB queries, δίκτυο («μέγιστο X δευτερόλεπτα»).</td>
+      </tr>
+      <tr style="border-bottom:1px solid rgba(var(--ink-rgb),0.12);">
+        <td style="padding:10px 12px;font-family:var(--font-mono);white-space:nowrap;"><code>context.WithDeadline(parent, t)</code></td>
+        <td style="padding:10px 12px;">Ακυρώνεται σε συγκεκριμένη στιγμή ρολογιού <code>time.Time</code>.</td>
+        <td style="padding:10px 12px;">Όταν υπάρχει σταθερή ώρα λήξης (π.χ. «μέχρι 14:00:05»).</td>
+      </tr>
+      <tr style="border-bottom:1px solid rgba(var(--ink-rgb),0.12);">
+        <td style="padding:10px 12px;font-family:var(--font-mono);white-space:nowrap;"><code>context.WithCancel(parent)</code></td>
+        <td style="padding:10px 12px;">Ακυρώνεται ρητά μόνο όταν καλέσεις <code>cancel()</code> (ή ακυρωθεί το <code>parent</code>).</td>
+        <td style="padding:10px 12px;">Χειροκίνητη διακοπή: μόλις έρθει η 1η απάντηση ή πατηθεί stop.</td>
+      </tr>
+      <tr>
+        <td style="padding:10px 12px;font-family:var(--font-mono);white-space:nowrap;"><code>context.WithValue(parent, k, v)</code></td>
+        <td style="padding:10px 12px;">Επισυνάπτει ένα key-value ζεύγος request-scoped μεταδεδομένων.</td>
+        <td style="padding:10px 12px;">Μόνο για metadata (request ID, auth token) — ποτέ για κανονικά ορίσματα.</td>
+      </tr>
+    </tbody>
+  </table>
+</div>
+
+<h3>Παράδειγμα με <code>WithCancel</code>: «The first response wins» χωρίς leaks</h3>
+<p>Στην Ενότητα 6 είδαμε ότι όταν ζητάμε το ίδιο δεδομένο από πολλούς servers ταυτόχρονα, οι «χαμένες» goroutines συνέχιζαν να δουλεύουν άσκοπα. Με <code>context.WithCancel</code> και <code>defer cancel()</code>, μόλις απαντήσει η πρώτη, όλες οι υπόλοιπες σταματούν:</p>
+
+<pre><code class="lang-go">package main
+
+import (
+	"context"
+	"errors"
+	"fmt"
+	"time"
+)
+
+func fetchMirror(ctx context.Context, name string, delay time.Duration, out chan&lt;- string) {
+	select {
+	case &lt;-time.After(delay):
+		// Guard the send with ctx.Done() so we never block if main already moved on
+		select {
+		case out &lt;- "data from " + name:
+		case &lt;-ctx.Done():
+		}
+	case &lt;-ctx.Done():
+		fmt.Printf("%s cancelled: %v\\n", name, ctx.Err())
+	}
+}
+
+func main() {
+	ctx, cancel := context.WithCancel(context.Background())
+	defer cancel() // cancels any slower mirror as soon as main exits
+
+	out := make(chan string, 2)
+	go fetchMirror(ctx, "fast-mirror", 150*time.Millisecond, out)
+	go fetchMirror(ctx, "slow-mirror", 2*time.Second, out)
+
+	winner := &lt;-out
+	fmt.Println("Winner:", winner)
+	cancel() // immediately broadcast cancellation to remaining goroutines
+
+	// Small pause only to observe the cancellation message in this demo
+	time.Sleep(50 * time.Millisecond)
+
+	// Differentiate manual cancellation from timeout using errors.Is
+	fmt.Println("Is Canceled:", errors.Is(ctx.Err(), context.Canceled))
+}</code></pre>
+
+<h3>Έλεγχος ακύρωσης μέσα σε <code>for</code> loop (Ενότητα 4: non-blocking <code>select</code>)</h3>
+<p>Το <code>slowTask</code> περίμενε σε ένα μόνο <code>select</code>. Όταν όμως μια goroutine εκτελεί δουλειά μέσα σε έναν επαναληπτικό βρόχο, προσθέτουμε ένα non-blocking <code>select</code> με <code>default</code> στην αρχή κάθε iteration, ώστε να ελέγχει αν ήρθε σήμα ακύρωσης χωρίς να κολλάει όταν όλα είναι κανονικά:</p>
+
+<pre><code class="lang-go">func processItems(ctx context.Context, items []int) error {
+	for _, item := range items {
+		// Non-blocking check: exit immediately if ctx was cancelled, otherwise continue
+		select {
+		case &lt;-ctx.Done():
+			return ctx.Err()
+		default:
+		}
+
+		// Process the current item...
+		_ = item
+	}
+	return nil
+}</code></pre>
+
+<div class="callout">
+  <span class="tag">Πότε το αναγνωρίζεις</span>
+  <p>Χρειάζεσαι <code>context</code> μόλις δεις στην περιγραφή ενός προβλήματος εκφράσεις όπως: <em>«ακύρωσε την κλήση αν αργήσει πάνω από X δευτερόλεπτα»</em> (<code>WithTimeout</code>), <em>«μόλις βρεθεί η πρώτη απάντηση ή συμβεί σφάλμα, σταμάτα τις υπόλοιπες goroutines»</em> (<code>WithCancel</code>), <em>«αν αποσυνδεθεί ο client, μην συνεχίσεις την εργασία»</em> (<code>r.Context()</code> σε HTTP servers), ή <em>«τερμάτισε καθαρά όλους τους workers όταν κλείνει η εφαρμογή»</em>.</p>
+</div>
+
+<div class="callout">
+  <span class="tag">Προσοχή / Συχνά λάθη</span>
+  <p><strong>1. Η ακύρωση είναι συνεργατική, όχι αυτόματη:</strong> Αν μέσα στη <code>slowTask</code> γράψεις <code>time.Sleep(3 * time.Second)</code> αντί για <code>select</code> με <code>&lt;-ctx.Done()</code>, το <code>WithTimeout</code> του <code>1s</code> περνάει, το <code>ctx.Done()</code> κλείνει, κι όμως η <code>slowTask</code> <strong>συνεχίζει να μπλοκάρει για 3 ολόκληρα δευτερόλεπτα</strong> και τυπώνει <code>Task completed successfully!</code>. Κάθε function που δέχεται <code>ctx</code> πρέπει είτε να ακούει το <code>ctx.Done()</code> είτε να περνάει το <code>ctx</code> σε βιβλιοθήκη που το σέβεται (π.χ. <code>http.NewRequestWithContext</code>).</p>
+  <pre><code class="lang-go">// BROKEN: ignores ctx.Done() — ignores the 1s timeout and still sleeps 3s
+func brokenTask(ctx context.Context, duration time.Duration) error {
+	time.Sleep(duration)
+	fmt.Println("Task completed successfully!")
+	return nil
+}</code></pre>
+  <p><strong>2. Ξεχνάς το <code>defer cancel()</code> (π.χ. <code>ctx, _ := context.WithTimeout(...)</code>):</strong> Αφήνεις το εσωτερικό χρονόμετρο δεσμευμένο μέχρι να λήξει η διάρκεια (ή για πάντα σε <code>WithCancel</code>). Ακόμα και το εργαλείο <code>go vet</code> βγάζει ρητή προειδοποίηση: <em>the cancel function returned by context.WithTimeout should be called, not discarded, to avoid a context leak</em>.</p>
+  <p><strong>3. Δημιουργείς νέο <code>context.Background()</code> μέσα σε εσωτερική function (ή αποθηκεύεις <code>ctx</code> σε <code>struct</code>):</strong> Αν μια function πήρε <code>ctx</code> αλλά καλέσει μια άλλη με <code>context.Background()</code>, κόβει το δέντρο ακύρωσης — όταν ο καλών ακυρώσει το αίτημα, η εσωτερική δουλειά δεν ενημερώνεται ποτέ. Επίσης, το <code>context.Context</code> περνιέται πάντα ως <strong>πρώτη παράμετρος</strong>, ποτέ ως πεδίο σε <code>struct</code>.</p>
+  <p><strong>4. Παγίδα του <code>time.After</code> μέσα σε <code>for loop</code> (όριο του παραδείγματος):</strong> Στο παράδειγμά μας το <code>select</code> τρέχει μία μόνο φορά, οπότε το <code>time.After(duration)</code> είναι απλό και ευανάγνωστο (αν και πάλι το χρονόμετρο των <code>3s</code> μένει καταχωρημένο μέχρι να λήξει αν κερδίσει το <code>ctx.Done()</code> στο <code>1s</code>). Σε ένα <code>for { select { ... } }</code> που εκτελείται χιλιάδες φορές, κάθε επανάληψη με <code>time.After</code> δημιουργεί νέο timer που δεν απελευθερώνεται μέχρι να λήξει — εκεί χρησιμοποιείς ένα <code>context.WithTimeout</code> έξω από το loop ή <code>time.NewTimer</code> με <code>defer timer.Stop()</code>.</p>
+</div>
+
+<div class="callout good">
+  <span class="tag">Δοκίμασέ το στο VSCode — Επαλήθευση</span>
+  <p>Πρόσθεσε στη <code>main()</code> ένα <code>start := time.Now()</code> στην αρχή και ένα <code>fmt.Println("Elapsed:", time.Since(start))</code> στο τέλος, ώστε να μετράς τον πραγματικό χρόνο ανεξάρτητα από τα μηνύματα:</p>
+  <ul>
+    <li><strong>Πείραμα 1 (Timeout):</strong> Άφησε το <code>3*time.Second</code>. Το <code>Elapsed</code> βγαίνει <code>~1s</code> (όχι 3s) και το error είναι <code>context deadline exceeded</code>.</li>
+    <li><strong>Πείραμα 2 (Έγκαιρη ολοκλήρωση):</strong> Άλλαξε το <code>3*time.Second</code> σε <code>300*time.Millisecond</code>. Το <code>Elapsed</code> βγαίνει <code>~300ms</code>, το <code>err</code> είναι <code>nil</code> και το <code>defer cancel()</code> σταματά το <code>1s</code> timer 700ms νωρίτερα.</li>
+    <li><strong>Πείραμα 3 (Χειροκίνητη ακύρωση):</strong> Με διάρκεια <code>3*time.Second</code>, ξεκίνα <code>go func() { time.Sleep(400 * time.Millisecond); cancel() }()</code>. Το <code>Elapsed</code> πέφτει στα <code>~400ms</code> και το <code>ctx.Err()</code> αλλάζει από <code>context deadline exceeded</code> σε <code>context canceled</code>.</li>
+  </ul>
+</div>
         `, {
             bg: "../images/blue.png",
             overlayAlpha: 0.84,
