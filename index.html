@@ -214,17 +214,19 @@
             --fluid-range: clamp(0px, calc(100vw - 320px), 704px);
         }
 
-        html,
-        body {
+        html {
+            background-color: #0d0e12;
+            scrollbar-gutter: stable;
             max-width: 100%;
-            overflow-x: hidden;
+            overflow-x: clip;
         }
 
         body {
+            max-width: 850px;
+            overflow-x: clip;
             font-family: 'Fira Code', monospace;
             background-color: #0d0e12;
             color: #e2e8f0;
-            max-width: 850px;
             margin: calc(8px + 6 * var(--fluid-range) / 704) auto;
             padding: 0 calc(12px + 12 * var(--fluid-range) / 704);
             line-height: 1.5;
