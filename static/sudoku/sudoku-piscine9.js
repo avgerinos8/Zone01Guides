@@ -11,6 +11,7 @@ document.addEventListener('DOMContentLoaded', () => {
     const mainContainerEl = document.querySelector('.sudoku-viz-container');
 
     const btnStart = document.getElementById('btn-start');
+    if (btnStart) btnStart.classList.add('awaiting-first-start');
     const btnReset = document.getElementById('btn-reset');
     const btnBack = document.getElementById('btn-back');
     const btnPlayPause = document.getElementById('btn-play-pause');
@@ -1679,6 +1680,7 @@ func removeFromSolution(r *Node) {
     // --- CONTROLS ---
 
     btnStart.addEventListener('click', () => {
+        btnStart.classList.remove('awaiting-first-start');
         if (!isLocked) {
             // Lock and generate
             isLocked = true;
