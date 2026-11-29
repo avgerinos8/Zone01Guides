@@ -37,54 +37,6 @@ const COURSE_NOTIFY_ENABLED = true;             // master on/off for the final c
 
   // ── shared helpers ────────────────────────────────────────────────── ⊃
   /**
-   * Minimal, non-identifying browser info — no name, no IP (JS can't read
-   * IP anyway; that would only ever come from server-side request logs).
-   * @returns {Object}
-   */
-  function getExtendedBrowserMeta() {
-
-    const meta = {
-      userAgent: navigator.userAgent,
-      language: navigator.language,
-      timezone: Intl.DateTimeFormat().resolvedOptions().timeZone,
-      screen: window.screen.width + "x" + window.screen.height,
-      platform: navigator.platform || ""
-    };
-
-    // --- Graphics ---
-    meta.devicePixelRatio = window.devicePixelRatio || 1;
-    meta.colorDepth = screen.colorDepth || 'unknown';
-    meta.screenAvail = screen.availWidth + "x" + screen.availHeight;
-
-    // --- Performance/Hardware ---
-    meta.hardwareConcurrency = navigator.hardwareConcurrency || 'unknown';
-    meta.deviceMemory = navigator.deviceMemory || 'unknown';
-
-    // --- Network Information API ---
-    if (navigator.connection) {
-      meta.network = {
-        effectiveType: navigator.connection.effectiveType || 'unknown',
-        downlink: navigator.connection.downlink || 'unknown',
-        rtt: navigator.connection.rtt || 'unknown',
-        saveData: navigator.connection.saveData || false
-      };
-    } else {
-      meta.network = 'not supported';
-    }
-
-    // --- Browser flags ---
-    meta.browserFlags = {
-      isChrome: !!window.chrome,
-      isOpera: !!window.opera,
-      isWebdriver: !!navigator.webdriver,
-      pluginsCount: navigator.plugins ? navigator.plugins.length : 0,
-      hasTouch: 'ontouchstart' in window || navigator.maxTouchPoints > 0
-    };
-
-    return meta;
-  }
-
-  /**
    * Rebuilds the list of savedScores/savedAnswers keys that belong to one
    * quiz/fillblank/matching slide, matching the exact key convention used
    * throughout script.js (idx_qIdx / idx_fb_itemIdx / idx_match_setIdx).
@@ -215,8 +167,7 @@ const COURSE_NOTIFY_ENABLED = true;             // master on/off for the final c
         slideLabel: (s.opts && s.opts.label) || s.type,
         correct,
         total,
-        answers: lines,
-        browser: getExtendedBrowserMeta()
+        answers: lines
       })
     }).catch(() => {
       clearSlideNotified(idx); // best-effort only — allow a retry on the next qualifying answer
@@ -235,7 +186,7 @@ const COURSE_NOTIFY_ENABLED = true;             // master on/off for the final c
   };
 
   // ── type-2 email: whole-course summary, replaces the original             ─ ⊃
-  // maybeNotifyCompletion with a version that also attaches browser info.
+  // maybeNotifyCompletion (no browser/device profiling attached).
   // Same "notified_100" localStorage guard key as the original, so timing
   // and at-most-once-per-browser behavior are unchanged — this is a
   // superset, not a second competing notifier.
@@ -268,8 +219,7 @@ const COURSE_NOTIFY_ENABLED = true;             // master on/off for the final c
         course: document.title || window.location.pathname,
         score: percent,
         studentName: window.STUDENT_NAME || "", // optional, unchanged from the original — see index.html
-        details: { breakdown },
-        browser: getExtendedBrowserMeta()
+        details: { breakdown }
       })
     }).catch(() => {
       localStorage.removeItem(notifiedKey);
@@ -332,8 +282,7 @@ const COURSE_NOTIFY_ENABLED = true;             // master on/off for the final c
         type: "feedback",
         course: document.title || window.location.pathname,
         username,
-        text,
-        browser: getExtendedBrowserMeta()
+        text
       })
     }).then(function () {
       // no-cors responses are opaque — .then() firing only means the
