@@ -4,8 +4,69 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Guides 01 · guides01.devs.surf</title>
-    <link rel="icon" type="image/png" href="./images/favicon.png">
+    <title>Zone01 Athens Guides — Free Greek Go, Piscine &amp; Programming Tutorials</title>
+    <meta name="description" content="Δωρεάν ελληνικά διαδραστικά μαθήματα για Zone01 Athens &amp; Piscine: Go (Golang), Bash, Docker, SQL, Networks &amp; JavaScript. Free Greek programming tutorials.">
+    <meta name="keywords" content="Zone01 Athens, Zone01 Guides, Piscine, Go Piscine, Golang Greek tutorials, μαθήματα Go στα ελληνικά, free programming tutorials, δωρεάν μαθήματα προγραμματισμού, 01-edu, Bash, Docker, SQL, JavaScript">
+    <meta name="author" content="Pavlos Avgerinos (avgerinos8)">
+    <meta name="robots" content="index, follow">
+    <link rel="canonical" href="https://guides01.devs.surf/">
+    <link rel="icon" type="image/png" href="https://guides01.devs.surf/images/favicon.png">
+
+    <!-- Open Graph -->
+    <meta property="og:type" content="website">
+    <meta property="og:site_name" content="Zone01 Athens Guides">
+    <meta property="og:locale" content="el_GR">
+    <meta property="og:locale:alternate" content="en_US">
+    <meta property="og:title" content="Zone01 Athens Guides — Free Greek Go, Piscine &amp; Programming Tutorials">
+    <meta property="og:description" content="Δωρεάν ελληνικά διαδραστικά μαθήματα για Zone01 Athens &amp; Piscine: Go (Golang), Bash, Docker, SQL, Networks &amp; JavaScript. Free Greek programming tutorials.">
+    <meta property="og:url" content="https://guides01.devs.surf/">
+    <meta property="og:image" content="https://guides01.devs.surf/images/zoneHaze.jpg">
+    <meta property="og:image:alt" content="Zone01 Athens Guides — Free Greek Programming &amp; Piscine Tutorials">
+
+    <!-- Twitter Card -->
+    <meta name="twitter:card" content="summary_large_image">
+    <meta name="twitter:title" content="Zone01 Athens Guides — Free Greek Go, Piscine &amp; Programming Tutorials">
+    <meta name="twitter:description" content="Δωρεάν ελληνικά διαδραστικά μαθήματα για Zone01 Athens &amp; Piscine: Go (Golang), Bash, Docker, SQL, Networks &amp; JavaScript. Free Greek programming tutorials.">
+    <meta name="twitter:image" content="https://guides01.devs.surf/images/zoneHaze.jpg">
+
+    <!-- Structured Data (JSON-LD) -->
+    <script type="application/ld+json">
+    {
+      "@context": "https://schema.org",
+      "@graph": [
+        {
+          "@type": "WebSite",
+          "@id": "https://guides01.devs.surf/#website",
+          "name": "Zone01 Athens Guides",
+          "alternateName": ["Guides 01", "Zone01Guides", "guides01.devs.surf"],
+          "url": "https://guides01.devs.surf/",
+          "description": "Free interactive Greek programming tutorials and Piscine study guides for Zone01 Athens (Go, Bash, Docker, SQL, Networks, JavaScript).",
+          "inLanguage": ["el", "en"],
+          "publisher": {
+            "@type": "Person",
+            "name": "Pavlos Avgerinos",
+            "url": "https://github.com/avgerinos8"
+          }
+        },
+        {
+          "@type": "CollectionPage",
+          "@id": "https://guides01.devs.surf/#collection",
+          "url": "https://guides01.devs.surf/",
+          "name": "Zone01 Athens Guides — Free Greek Go, Piscine & Programming Tutorials",
+          "isPartOf": { "@id": "https://guides01.devs.surf/#website" },
+          "isAccessibleForFree": true,
+          "inLanguage": ["el", "en"],
+          "about": [
+            { "@type": "Thing", "name": "Zone01 Athens" },
+            { "@type": "Thing", "name": "01-edu Piscine" },
+            { "@type": "Thing", "name": "Go (Golang) Greek Tutorials" },
+            { "@type": "Thing", "name": "Free Programming Tutorials" }
+          ]
+        }
+      ]
+    }
+    </script>
+
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link href="https://fonts.googleapis.com/css2?family=Fira+Code:wght@300..700&display=swap" rel="stylesheet">
@@ -59,12 +120,22 @@
         }
 
         .status-line {
-            font-size: calc(10px + 4 * var(--fluid-range) / 704);
+            font-size: calc(9.5px + 2.5 * var(--fluid-range) / 704);
             color: #718096;
             text-align: center;
-            letter-spacing: 0.5px;
-            line-height: 1.5;
+            letter-spacing: 0.1px;
+            line-height: 1.45;
             word-break: break-word;
+        }
+
+        .status-item {
+            display: inline-block;
+            white-space: nowrap;
+        }
+
+        .status-sep {
+            margin: 0 3px;
+            color: #4a5568;
         }
 
         .cyan-text {
@@ -124,6 +195,13 @@
             font-weight: 600;
         }
 
+        .prompt-link,
+        .prompt-link:hover,
+        .prompt-link:visited {
+            color: inherit;
+            text-decoration: none;
+        }
+
         .section-title {
             color: #718096;
             font-size: calc(12px + 2 * var(--fluid-range) / 704);
@@ -131,6 +209,26 @@
             margin-top: 12px;
             margin-bottom: 8px;
             letter-spacing: 0.5px;
+        }
+
+        .seo-intro {
+            text-align: center;
+            margin: -12px auto 22px;
+            max-width: 720px;
+        }
+
+        .site-heading {
+            font-size: calc(11px + 2 * var(--fluid-range) / 704);
+            font-weight: 500;
+            color: #94a3b8;
+            letter-spacing: 0.3px;
+            margin-bottom: 4px;
+        }
+
+        .site-subtitle {
+            font-size: calc(10px + 2 * var(--fluid-range) / 704);
+            color: #64748b;
+            line-height: 1.5;
         }
 
         ul {
@@ -681,18 +779,17 @@
 <body>
 
     <!-- ===== MAIN CONTENT ===== -->
-    <div id="mainContent">
+    <main id="mainContent">
         <div class="allow-select">
             <header class="terminal-header">
                 <div class="status-line">
-                    ACCESS_LEVEL: <span class="cyan-text" id="learnerTrigger">LEARNER_</span> // AUTHOR: <a
-                        href="https://github.com/avgerinos8" target="_blank" class="cyan-text">avgerinos</a> //
-                    HOST: <a href="https://guides01.devs.surf/" target="_blank"
-                        class="cyan-text clouds-toggle">guides01.devs.surf</a>
+                    <span class="status-item">ACCESS_LEVEL: <span class="cyan-text" id="learnerTrigger">LEARNER_</span></span><span class="status-sep">//</span><span class="status-item">CAMPUS: <a href="https://www.zone01.gr/" target="_blank" rel="noopener noreferrer" class="cyan-text">ZONE01 ATHENS</a></span><span class="status-sep">//</span><span class="status-item">AUTHOR: <a
+                        href="https://github.com/avgerinos8" target="_blank" rel="noopener noreferrer" class="cyan-text">avgerinos</a></span><span class="status-sep">//</span><span class="status-item">HOST: <a href="https://guides01.devs.surf/" target="_blank"
+                        class="cyan-text clouds-toggle">guides01.devs.surf</a></span>
                 </div>
             </header>
 
-            <div class="ascii-container">
+            <div class="ascii-container" aria-hidden="true">
                 <pre
                     class="ascii-art">   8888888888P                                           .d8888b.    d888               .d8888b.             d88       888P                     
          d88P                                           d88P  Y88b  d8888              d88P  Y88b            888       888                      
@@ -705,21 +802,26 @@
             </div>
 
             <!-- ===== REVERSE-ENGINEER MESSAGE ===== -->
-            <div class="reverse-msg">
+            <div class="reverse-msg" aria-hidden="true">
                 <pre id="reverseMsgPre"><a id="mottoLink" href="" target="_blank" rel="noopener">╭─╴╭─╮╭─╴╷╶┬╴╭─╮╶┬╴╷╭─╮   ╭─╴╷ ╷╭╮╷╶┬╮╭─╮╭┬╮╭─╴╭╮╷╶┬╴╷╭─╮   ╭─╮╭─╴╭─╴╭╮╷╷ ╷╭┬╮   ╭─╮╭─╴╶┬╮╷╭─╴╷╭─╴╭─╮
 │  │ ││╶╮│ │ ├─┤ │ │╰─╮   ├╴ │ ││╰┤ ││├─┤│││├╴ │╰┤ │ │╰─╮   ├┬╯├╴ │╶╮│╰┤│ ││││   ├─┤├╴  │││├╴ ││  ├─┤
 ╰─╴╰─╯╰─╯╵ ╵ ╵ ╵ ╵ ╵╰─╯   ╵  ╰─╯╵ ╵╶┴╯╵ ╵╵ ╵╰─╴╵ ╵ ╵ ╵╰─╯   ╵╰╴╰─╴╰─╯╵ ╵╰─╯╵ ╵   ╵ ╵╰─╴╶┴╯╵╵  ╵╰─╴╵ ╵</a></pre>
             </div>
 
-            <p style="margin-bottom: 24px; text-align: center;"><span class="prompt">student@zone01:~$</span> ls -la
-                --guides<span class="cursor" id="secretTrigger"></span>
+            <p style="margin-bottom: 24px; text-align: center;"><a href="https://www.zone01.gr/" target="_blank" rel="noopener noreferrer" class="prompt-link"><span class="prompt">student@zone01athens:~$</span> ls -la
+                --guides</a><span class="cursor" id="secretTrigger"></span>
             </p>
+
+            <section class="seo-intro" aria-label="About Zone01 Athens Guides">
+                <h1 class="site-heading">Zone01 Athens Guides · Free Greek Go, Piscine &amp; Programming Tutorials</h1>
+                <p class="site-subtitle">Δωρεάν διαδραστικά μαθήματα προγραμματισμού στα ελληνικά (Go, Bash, Docker, SQL, Networks, JS) για Zone01 Athens &amp; 01-edu Piscine.</p>
+            </section>
         </div>
         <div class="columns-container main-section">
             <!-- First Column -->
             <div class="column">
                 <div class="module-group">
-                    <p class="section-title" style="margin-top: 0;">GO PISCINE WEEK SUMMARY WORKSHOPS:</p>
+                    <h2 class="section-title" style="margin-top: 0;">GO PISCINE WEEK SUMMARY WORKSHOPS:</h2>
                     <ul class="module-list">
                         <li><a href="./piscine-go-week1.html"><span style="color: #ffffff;">&gt;
                                     ./Go_Piscine_Week1</span><span class="tag">[GO]</span></a></li>
@@ -733,7 +835,7 @@
                 </div>
 
                 <div class="module-group">
-                    <p class="section-title">POST-PISCINE REFRESHER:</p>
+                    <h2 class="section-title">POST-PISCINE REFRESHER:</h2>
                     <ul class="module-list">
                         <li><a href="./01-go-01.html"><span>&gt; ./Full_Go_part_1</span><span
                                     class="tag">[GO]</span></a>
@@ -751,7 +853,7 @@
             <!-- Second Column -->
             <div class="column">
                 <div class="module-group">
-                    <p class="section-title" style="margin-top: 0;">PISCINE 9 SUDOKU EVALUATION:</p>
+                    <h2 class="section-title" style="margin-top: 0;">PISCINE 9 SUDOKU EVALUATION:</h2>
                     <ul class="module-list">
                         <li><a href="./sudoku-piscine9.html"><span style="color: #ffffff;">&gt;
                                     ./Sudoku_Evaluation</span><span class="tag">[GO]</span></a></li>
@@ -759,7 +861,7 @@
                 </div>
 
                 <div class="module-group">
-                    <p class="section-title">MAIN MODULES:</p>
+                    <h2 class="section-title">MAIN MODULES:</h2>
                     <ul class="module-list">
                         <li><a href="08-Docker.html"><span style="color: #96a2b4;">&gt; ./08_Dockerize</span><span
                                     class="tag">[DOCKER]</span></a></li>
@@ -772,7 +874,7 @@
                 </div>
 
                 <div class="module-group">
-                    <p class="section-title">OPTIONAL EXTRA MODULES:</p>
+                    <h2 class="section-title">OPTIONAL EXTRA MODULES:</h2>
                     <ul class="module-list">
                         <li><a href="./00-bash.html"><span style="color: #718096;">&gt; ./00_Shell_Bash</span><span
                                     class="tag">[BASH]</span></a></li>
@@ -784,8 +886,8 @@
         </div>
 
         <!-- SECRET MENU (Ξεχωριστός τίτλος & λίστα) -->
-        <p class="section-title secret-section" id="secretTitle" style="display: none;">SECRET MENU. NEW GUIDES UNDER
-            DEVELOPMENT</p>
+        <h2 class="section-title secret-section" id="secretTitle" style="display: none;">SECRET MENU. NEW GUIDES UNDER
+            DEVELOPMENT</h2>
         <ul class="module-list old-lesson" id="oldModuleList" style="display: none;">
             <li><a href="./welcome-to-main-curriculum.html"><span>&gt; ./Welcome_to_Zone01_Main_Curriculum</span><span class="tag">[GO] + [WORKSHOP]</span></a></li>
             <li><a href="./go-reloaded-workshop.html"><span>&gt; ./Go_Reloaded_Workshop</span><span class="tag">[GO] +
@@ -811,7 +913,7 @@
             <li><a href="https://streetsofregex.avgerinos-xe.workers.dev/" target="_blank"><span>&gt; Streets of
                         Regex</span><span class="tag">[GAME]</span></a></li>
         </ul>
-    </div>
+    </main>
 
 
     <!-- ===== PASSWORD MODAL ===== -->
@@ -2764,9 +2866,9 @@ git config --global user.name {{username}}`;
         let interactionStart = null;
 
         const checkEmptySpace = (e) => {
-            const allowedTags = ['BODY', 'HTML'];
+            const allowedTags = ['BODY', 'HTML', 'MAIN'];
             const allowedIds = ['mainContent'];
-            const allowedClasses = ['columns-container', 'column', 'module-group', 'ascii-container', 'terminal-header', 'main-section', 'reverse-msg'];
+            const allowedClasses = ['columns-container', 'column', 'module-group', 'ascii-container', 'terminal-header', 'main-section', 'reverse-msg', 'seo-intro', 'site-heading', 'site-subtitle'];
             let isEmpty = false;
             if (allowedTags.includes(e.target.tagName)) isEmpty = true;
             if (e.target.id && allowedIds.includes(e.target.id)) isEmpty = true;
