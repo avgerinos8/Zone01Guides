@@ -2070,9 +2070,9 @@
     }
 
     .review .tokenize-skeleton.code-block {
-      font-size: 20.5px;
-      line-height: 1.22;
-      padding: 16px 24px;
+      font-size: 17.5px;
+      line-height: 1.18;
+      padding: 14px 22px;
     }
 
     .review .tokenize-skeleton .tokenize-loop {
@@ -2189,6 +2189,69 @@
       font-style: italic;
       font-weight: 700;
       padding: 1px 5px;
+    }
+
+    .methods-grid {
+      display: grid;
+      grid-template-columns: minmax(0, 1fr) minmax(0, 1.05fr);
+      gap: 48px;
+      align-items: start;
+      margin-top: 32px;
+    }
+
+    .review .methods-col .label:first-child {
+      margin-top: 0;
+    }
+
+    .review .methods-col .prompt {
+      font-size: 38px;
+      line-height: 1.18;
+    }
+
+    .review .methods-col .cue {
+      font-size: 28px;
+      line-height: 1.28;
+      margin-top: 14px;
+    }
+
+    .review .methods-col .code-block {
+      font-size: 26px;
+      line-height: 1.32;
+      padding: 20px 26px;
+    }
+
+    .methods-reasons {
+      display: grid;
+      gap: 20px;
+    }
+
+    .methods-reason {
+      padding: 18px 24px;
+      background: var(--chip);
+      border-top: 4px solid var(--accent);
+    }
+
+    .methods-reason h3 {
+      margin: 0;
+      color: var(--display-ink);
+      font: 750 32px/1.18 "Deck Body", sans-serif;
+    }
+
+    .methods-reason h3 span {
+      color: var(--accent);
+      margin-right: 6px;
+    }
+
+    .review .methods-reason .cue {
+      font-size: 26px;
+      line-height: 1.26;
+      margin: 10px 0 14px;
+    }
+
+    .review .methods-reason .code-block {
+      font-size: 25px;
+      line-height: 1.28;
+      padding: 16px 22px;
     }
 
     .zone01-cover-frame .zone01-outro-body {
@@ -3333,12 +3396,12 @@ main.main</code></pre>
           <div class="pipeline-stage">
             <div class="review-grid stacked">
               <pre class="code-block pipeline-code" dir="ltr"><code>func processPipeline(text string) string {
-    tokens := <span class="tint">tokenize</span>(text)          <span class="pipeline-comment">// stage 1: split raw string into token slice</span>
-    tokens = <span class="tint">applyOperators</span>(tokens)   <span class="pipeline-comment">// stage 2: execute operators on target words</span>
-    tokens = <span class="tint">fixPunctuation</span>(tokens)   <span class="pipeline-comment">// stage 3: attach punctuation and fix spacing</span>
-    tokens = <span class="tint">fixQuotes</span>(tokens)        <span class="pipeline-comment">// stage 4: attach quotes to inner text</span>
-    tokens = <span class="tint">fixArticles</span>(tokens)      <span class="pipeline-comment">// stage 5: update a to an before vowel or h</span>
-    return <span class="tint">strings.Join</span>(tokens, "")   <span class="pipeline-comment">// stage 6: combine tokens into final string</span>
+    tokens := <span class="tint">tokenize</span>(text)                <span class="pipeline-comment">// stage 1: split raw string into token slice</span>
+    withOps := <span class="tint">applyOperators</span>(tokens)       <span class="pipeline-comment">// stage 2: execute operators on target words</span>
+    withPunct := <span class="tint">fixPunctuation</span>(withOps)    <span class="pipeline-comment">// stage 3: attach punctuation and fix spacing</span>
+    withQuotes := <span class="tint">fixQuotes</span>(withPunct)      <span class="pipeline-comment">// stage 4: attach quotes to inner text</span>
+    finalTokens := <span class="tint">fixArticles</span>(withQuotes)  <span class="pipeline-comment">// stage 5: update a to an before vowel or h</span>
+    return <span class="tint">strings.Join</span>(finalTokens, "")    <span class="pipeline-comment">// stage 6: combine tokens into final string</span>
 }</code></pre>
             </div>
             <p class="pipeline-shortcut">
@@ -3349,20 +3412,20 @@ main.main</code></pre>
             <svg class="pipeline-arrows" viewBox="0 0 1700 580" data-reveal-step="1" data-step-hidden inert aria-hidden="true">
               <g fill="none" stroke="currentColor" stroke-width="4" stroke-linecap="round" stroke-linejoin="round">
                 <path d="M 418 114 L 90 114 Q 82 114, 82 122 L 82 456" />
-                <path d="M 505 161 L 82 161" />
-                <path d="M 505 208 L 82 208" />
-                <path d="M 418 255 L 82 255" />
-                <path d="M 452 302 L 82 302" />
+                <path d="M 540 161 L 82 161" />
+                <path d="M 574 208 L 82 208" />
+                <path d="M 505 255 L 82 255" />
+                <path d="M 557 302 L 82 302" />
                 <path d="M 82 456 C 10 456, -24 474, -24 508 C -24 552, 28 566, 122 566 C 218 566, 258 548, 258 506 C 258 472, 224 454, 150 455 C 122 455, 100 456, 82 456" />
                 <path d="M 248 456 Q 272 412, 298 358" />
                 <path d="M 281 368 L 299 356 L 306 377" />
               </g>
               <g fill="none" stroke="currentColor" stroke-width="2.8" stroke-linecap="round">
                 <path d="M 279 109 L 418 109 M 279 119 L 418 119" />
-                <path d="M 261 156 L 505 156 M 261 166 L 505 166" />
-                <path d="M 261 203 L 505 203 M 261 213 L 505 213" />
-                <path d="M 261 250 L 418 250 M 261 260 L 418 260" />
-                <path d="M 261 297 L 452 297 M 261 307 L 452 307" />
+                <path d="M 296 156 L 540 156 M 296 166 L 540 166" />
+                <path d="M 331 203 L 574 203 M 331 213 L 574 213" />
+                <path d="M 348 250 L 505 250 M 348 260 L 505 260" />
+                <path d="M 366 297 L 557 297 M 366 307 L 557 307" />
               </g>
             </svg>
           </div>
@@ -3396,7 +3459,7 @@ main.main</code></pre>
                 <li>Με ποια σειρά</li>
                 <li>Τι τύπο έχει καθεμία</li>
               </ul>
-              <p>Μία ανώνυμη επιστροφή γράφεται χωρίς <code>()</code>. Πολλαπλές μέσα σε <code>()</code>.</p>
+              <p>Αν η επιστροφή μας είναι μονάχα μία τότε γράφεται χωρίς <code>()</code>. Αν είναι πολλαπλές, μπαίνουν μέσα σε <code>()</code>.</p>
             </div>
           </div>
           <div class="fields-hover-demo" data-reveal-step data-step-hidden inert aria-hidden="true">
@@ -3671,12 +3734,12 @@ fmt.Println(stamps)<span class="tint" data-reveal-step="2" data-step-hidden iner
               <p class="cue stamps-left stamps-row-5" data-reveal-step="2" data-step-hidden inert aria-hidden="true">Η παράμετρος παίρνει αντίγραφο της τιμής — το αρχικό <code>stamps</code> μένει <code>1</code>.</p>
             </div>
             <div class="stamps-example">
-              <pre class="code-block stamps-right stamps-row-1" dir="ltr" data-reveal-step="3" data-step-hidden inert aria-hidden="true"><code>func addStampForReal(referenceOnStamps *int) {
-    (*referenceOnStamps)++
-}</code></pre>
-              <pre class="code-block stamps-right stamps-row-2" dir="ltr" data-reveal-step="4" data-step-hidden inert aria-hidden="true"><code>stamps := 1
+              <pre class="code-block stamps-right stamps-row-1" dir="ltr" data-reveal-step="3" data-step-hidden inert aria-hidden="true"><code>stamps := 1
 addStampForReal(<span class="tint">&amp;stamps</span>)
 fmt.Println(stamps)<span class="tint" data-reveal-step="5" data-step-hidden inert aria-hidden="true"> // 2</span></code></pre>
+              <pre class="code-block stamps-right stamps-row-2" dir="ltr" data-reveal-step="4" data-step-hidden inert aria-hidden="true"><code>func addStampForReal(referenceOnStamps *int) {
+    (*referenceOnStamps)++
+}</code></pre>
               <p class="label stamps-right stamps-row-4" data-reveal-step="5" data-step-hidden inert aria-hidden="true">PASS BY REFERENCE</p>
               <p class="cue stamps-right stamps-row-5" data-reveal-step="5" data-step-hidden inert aria-hidden="true">Στην κλήση περνάμε τη διεύθυνση του <code>stamps</code> με <code>&amp;stamps</code>.</p>
             </div>
@@ -3710,6 +3773,50 @@ text := b.String() <span class="tint">// &quot;mars venus&quot;</span></code></p
               </p>
               <p class="cue">Για μια απλή ένωση, το <code>+</code> είναι πιο σύντομο. Σε loop με πολλές προσθήκες, ο
                 buffer μπορεί να επαναχρησιμοποιεί χώρο και να μειώνει τις αντιγραφές του κειμένου.</p>
+            </div>
+          </div>
+        </div>
+      </section>
+      <section class="slide" data-theme="ink" aria-labelledby="methods">
+        <div class="review workshop">
+          <header>
+            <p class="kicker"><code>FUNC</code> → <code>METHOD</code></p>
+            <h2 class="headline" id="methods">Τι είναι method;</h2>
+          </header>
+          <div class="methods-grid">
+            <div class="methods-col">
+              <p class="label">ΤΙ ΕΙΝΑΙ</p>
+              <p class="prompt">Μια συνάρτηση (<code>func</code>) δεμένη σε έναν <strong>τύπο</strong>.</p>
+              <p class="cue">Ανάμεσα στο <code>func</code> και το όνομα μπαίνει ο <strong>receiver</strong> — η τιμή πάνω στην οποία δουλεύει το method.</p>
+              <p class="label">ΠΑΡΑΔΕΙΓΜΑ</p>
+              <pre class="code-block" dir="ltr"><code>type Dog struct {
+    Name string
+}
+
+<span class="tint">// (d Dog) είναι ο receiver</span>
+func <span class="tint">(d Dog)</span> Speak() string {
+    return d.Name + ": woof!"
+}</code></pre>
+            </div>
+            <div class="methods-col">
+              <p class="label" data-reveal-step="1" data-step-hidden inert aria-hidden="true">ΓΙΑΤΙ ΧΡΗΣΙΜΟΠΟΙΟΥΜΕ METHODS;</p>
+              <div class="methods-reasons">
+                <div class="methods-reason" data-reveal-step="1" data-step-hidden inert aria-hidden="true">
+                  <h3><span>1.</span> Για το dot notation</h3>
+                  <p class="cue">Γράφουμε <code>τιμή.Method()</code> — καθαρό διάβασμα, οργάνωση στον τύπο και autocomplete στο IDE.</p>
+                  <pre class="code-block" dir="ltr"><code>rex := Dog{Name: "Rex"}
+rex<span class="tint">.Speak()</span>        <span class="tint">// αντί για Speak(rex)</span>
+b<span class="tint">.WriteString("mars")</span></code></pre>
+                </div>
+                <div class="methods-reason" data-reveal-step="2" data-step-hidden inert aria-hidden="true">
+                  <h3><span>2.</span> Για να χρησιμοποιούμε interfaces</h3>
+                  <p class="cue">Ένα <code>interface</code> ζητάει συγκεκριμένα methods — μια απλή <code>func</code> δεν μπορεί να το υλοποιήσει.</p>
+                  <pre class="code-block" dir="ltr"><code>type Speaker interface {
+    <span class="tint">Speak() string</span>
+}
+<span class="tint">// Το Dog υλοποιεί αυτόματα το Speaker</span></code></pre>
+                </div>
+              </div>
             </div>
           </div>
         </div>
@@ -3762,27 +3869,36 @@ if err := scanner.Err(); err != nil {
           <div class="tokenize-grid">
             <div class="tokenize-skeleton-col">
               <p class="label">Ο ΣΚΕΛΕΤΟΣ ΤΟΥ TOKENIZE</p>
-              <pre class="code-block tokenize-skeleton" dir="ltr"><code>for i := 0; i &lt; len(runes); i++ {
+              <pre class="code-block tokenize-skeleton" dir="ltr"><code>var tokens []string
+runes := []rune(text)
+
+for i := 0; i &lt; len(runes); i++ {
     r := runes[i]
 
     if r == '\n' || r == '\t' || r == '\r' {
+        <span class="tint">// TODO: ......</span>
         <span class="tint">continue // 1 χαρακτήρας (ειδικό κενό)</span>
     }
     if r == ' ' {
-<span class="tokenize-loop" data-reveal-step="1" data-step-hidden inert aria-hidden="true">        for i+1 ... <span class="tint">// όσο το επόμενο είναι ' ', προχώρα</span></span>        <span class="tint">continue // πολλά ' ' → ένα " "</span>
+<span class="tokenize-loop" data-reveal-step="1" data-step-hidden inert aria-hidden="true">        for i+1 ... <span class="tint">// όσο το επόμενο είναι ' ', προχώρα</span></span>        <span class="tint">// TODO: ......</span>
+        <span class="tint">continue // πολλά ' ' → ένα " "</span>
     }
     if r == '\'' {
+        <span class="tint">// TODO: ......</span>
         <span class="tint">continue // 1 χαρακτήρας (quote)</span>
     }
     if r == '(' {
-<span class="tokenize-loop" data-reveal-step="1" data-step-hidden inert aria-hidden="true">        for j := i + 1; ... <span class="tint">// όσο δεν βρίσκω ')', ψάξε (op)</span></span>        <span class="tint">continue // (op) / (op, n) ή σκέτο "("</span>
+<span class="tokenize-loop" data-reveal-step="1" data-step-hidden inert aria-hidden="true">        for j := i + 1; ... <span class="tint">// όσο δεν βρίσκω ')', ψάξε (op)</span></span>        <span class="tint">// TODO: ......</span>
+        <span class="tint">continue // (op) / (op, n) ή σκέτο "("</span>
     }
     if isPunctRune(r) {
-<span class="tokenize-loop" data-reveal-step="1" data-step-hidden inert aria-hidden="true">        for j := i + 1; ... <span class="tint">// όσο είναι στίξη, μάζεψέ τα</span></span>        <span class="tint">continue // συνεχόμενη στίξη (..., !?)</span>
+<span class="tokenize-loop" data-reveal-step="1" data-step-hidden inert aria-hidden="true">        for j := i + 1; ... <span class="tint">// όσο είναι στίξη, μάζεψέ τα</span></span>        <span class="tint">// TODO: ......</span>
+        <span class="tint">continue // συνεχόμενη στίξη (..., !?)</span>
     }
 
     <span class="tint">// else: δεν είναι τίποτα από τα παραπάνω → text</span>
-<span class="tokenize-loop" data-reveal-step="1" data-step-hidden inert aria-hidden="true">    for j := i + 1; ... <span class="tint">// όσο είναι κείμενο (λέξη), προχώρα</span></span>}</code></pre>
+<span class="tokenize-loop" data-reveal-step="1" data-step-hidden inert aria-hidden="true">    for j := i + 1; ... <span class="tint">// όσο είναι κείμενο (λέξη), προχώρα</span></span>    <span class="tint">// TODO: ......</span>
+}</code></pre>
             </div>
             <div class="tokenize-example">
               <p class="label">ΠΑΡΑΔΕΙΓΜΑ ΕΙΣΟΔΟΥ</p>
