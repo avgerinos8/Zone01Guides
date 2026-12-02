@@ -654,6 +654,19 @@
     <span class="tok-kw">FOREIGN KEY</span> (user_id) <span class="tok-kw">REFERENCES</span> users(id) <span class="tok-kw">ON DELETE CASCADE</span>
 );
 
+<span class="tok-kw">CREATE TABLE</span> <span class="tok-kw">IF NOT EXISTS</span> posts (
+    id      <span class="tok-type">INTEGER</span> <span class="tok-kw">PRIMARY KEY AUTOINCREMENT</span>,
+    user_id <span class="tok-type">INTEGER</span> <span class="tok-kw">NOT NULL</span>,
+    title   <span class="tok-type">TEXT</span>    <span class="tok-kw">NOT NULL</span>,
+    body    <span class="tok-type">TEXT</span>    <span class="tok-kw">NOT NULL</span>,
+    <span class="tok-kw">FOREIGN KEY</span> (user_id) <span class="tok-kw">REFERENCES</span> users(id) <span class="tok-kw">ON DELETE CASCADE</span>
+);
+
+<span class="tok-kw">CREATE TABLE</span> <span class="tok-kw">IF NOT EXISTS</span> categories (
+    id   <span class="tok-type">INTEGER</span> <span class="tok-kw">PRIMARY KEY AUTOINCREMENT</span>,
+    name <span class="tok-type">TEXT</span>    <span class="tok-kw">NOT NULL UNIQUE</span>
+);
+
 <span class="tok-kw">CREATE TABLE</span> <span class="tok-kw">IF NOT EXISTS</span> post_categories (
     post_id     <span class="tok-type">INTEGER</span> <span class="tok-kw">NOT NULL</span>,
     category_id <span class="tok-type">INTEGER</span> <span class="tok-kw">NOT NULL</span>,
