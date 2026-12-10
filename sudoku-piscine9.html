@@ -4,23 +4,23 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Sudoku Backtracking Visualization — Go Piscine 9 | Zone01 Athens Guides</title>
-    <meta name="description" content="Interactive visualization comparing Go Piscine Sudoku backtracking algorithms (Naive, MRV, Knuth DLX) from Zone01 Athens Cohort 2.3.">
+    <title>Sudoku στη Go — Οπτικοποίηση backtracking, MRV και DLX | Zone01 Athens</title>
+    <meta name="description" content="Σύγκρινε βήμα βήμα αλγορίθμους Sudoku από το Go Piscine του Zone01 Athens. Δες πώς δουλεύουν το απλό backtracking, το MRV και το Dancing Links.">
     <meta name="robots" content="index, follow">
     <link rel="canonical" href="https://guides01.devs.surf/sudoku-piscine9.html">
     <link rel="icon" type="image/png" href="https://guides01.devs.surf/images/favicon.png">
     <meta property="og:type" content="article">
     <meta property="og:site_name" content="Zone01 Athens Guides">
     <meta property="og:locale" content="el_GR">
-    <meta property="og:title" content="Sudoku Backtracking Visualization — Go Piscine 9 | Zone01 Athens Guides">
-    <meta property="og:description" content="Interactive visualization comparing Go Piscine Sudoku backtracking algorithms (Naive, MRV, Knuth DLX) from Zone01 Athens Cohort 2.3.">
+    <meta property="og:title" content="Sudoku στη Go — Οπτικοποίηση backtracking, MRV και DLX | Zone01 Athens">
+    <meta property="og:description" content="Σύγκρινε βήμα βήμα αλγορίθμους Sudoku από το Go Piscine του Zone01 Athens. Δες πώς δουλεύουν το απλό backtracking, το MRV και το Dancing Links.">
     <meta property="og:url" content="https://guides01.devs.surf/sudoku-piscine9.html">
     <meta property="og:image" content="https://guides01.devs.surf/images/zoneHaze.jpg">
     <meta name="twitter:card" content="summary_large_image">
-    <meta name="twitter:title" content="Sudoku Backtracking Visualization — Go Piscine 9 | Zone01 Athens Guides">
-    <meta name="twitter:description" content="Interactive visualization comparing Go Piscine Sudoku backtracking algorithms (Naive, MRV, Knuth DLX) from Zone01 Athens Cohort 2.3.">
+    <meta name="twitter:title" content="Sudoku στη Go — Οπτικοποίηση backtracking, MRV και DLX | Zone01 Athens">
+    <meta name="twitter:description" content="Σύγκρινε βήμα βήμα αλγορίθμους Sudoku από το Go Piscine του Zone01 Athens. Δες πώς δουλεύουν το απλό backtracking, το MRV και το Dancing Links.">
     <meta name="twitter:image" content="https://guides01.devs.surf/images/zoneHaze.jpg">
-    <script type="application/ld+json">{"@context":"https://schema.org","@type":"WebApplication","name":"Sudoku Backtracking Visualization — Go Piscine 9 | Zone01 Athens Guides","description":"Interactive visualization comparing Go Piscine Sudoku backtracking algorithms (Naive, MRV, Knuth DLX) from Zone01 Athens Cohort 2.3.","url":"https://guides01.devs.surf/sudoku-piscine9.html","inLanguage":"el","isAccessibleForFree":true,"about":[{"@type":"Thing","name":"Sudoku Backtracking"},{"@type":"Thing","name":"Go Piscine"},{"@type":"Thing","name":"Zone01 Athens"},{"@type":"Thing","name":"Algorithm Visualization"}],"author":{"@type":"Person","name":"Pavlos Avgerinos","url":"https://github.com/avgerinos8"},"isPartOf":{"@type":"WebSite","name":"Zone01 Athens Guides","url":"https://guides01.devs.surf/"},"applicationCategory":"EducationalApplication","operatingSystem":"Any","teaches":["Naive Backtracking (1 to 9)","Reverse Backtracking (9 to 1)","MRV Heuristic (Minimum Remaining Values)","Knuth Algorithm X / Dancing Links (DLX)","Zone01 Athens Piscine 9 Team Algorithms"],"hasPart":[{"@type":"WebPageElement","name":"Naive Backtracking (1 to 9)"},{"@type":"WebPageElement","name":"Reverse Backtracking (9 to 1)"},{"@type":"WebPageElement","name":"MRV Heuristic (Minimum Remaining Values)"},{"@type":"WebPageElement","name":"Knuth Algorithm X / Dancing Links (DLX)"},{"@type":"WebPageElement","name":"Zone01 Athens Piscine 9 Team Algorithms"}]}</script>
+    <script type="application/ld+json">{"@context":"https://schema.org","@type":"WebApplication","name":"Sudoku στη Go — Οπτικοποίηση backtracking, MRV και DLX","description":"Σύγκρινε βήμα βήμα αλγορίθμους Sudoku από το Go Piscine του Zone01 Athens. Δες πώς δουλεύουν το απλό backtracking, το MRV και το Dancing Links.","url":"https://guides01.devs.surf/sudoku-piscine9.html","inLanguage":"el","isAccessibleForFree":true,"about":[{"@type":"Thing","name":"Sudoku Backtracking"},{"@type":"Thing","name":"Go Piscine"},{"@type":"Thing","name":"Zone01 Athens"},{"@type":"Thing","name":"Algorithm Visualization"}],"author":{"@type":"Person","name":"Pavlos Avgerinos","url":"https://github.com/avgerinos8"},"isPartOf":{"@type":"WebSite","name":"Zone01 Athens Guides","url":"https://guides01.devs.surf/"},"applicationCategory":"EducationalApplication","operatingSystem":"Any","teaches":["Naive Backtracking (1 to 9)","Reverse Backtracking (9 to 1)","MRV Heuristic (Minimum Remaining Values)","Knuth Algorithm X / Dancing Links (DLX)","Zone01 Athens Piscine 9 Team Algorithms"],"hasPart":[{"@type":"WebPageElement","name":"Naive Backtracking (1 to 9)"},{"@type":"WebPageElement","name":"Reverse Backtracking (9 to 1)"},{"@type":"WebPageElement","name":"MRV Heuristic (Minimum Remaining Values)"},{"@type":"WebPageElement","name":"Knuth Algorithm X / Dancing Links (DLX)"},{"@type":"WebPageElement","name":"Zone01 Athens Piscine 9 Team Algorithms"}],"keywords":["Sudoku backtracking","Go Piscine 9","Dancing Links"]}</script>
     <!-- Include existing styling as a base, but main style is our own -->
     <link rel="stylesheet" href="lessontemplate/style.css">
     <link rel="stylesheet" href="lessontemplate/viz-style.css">

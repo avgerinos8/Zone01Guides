@@ -1,7 +1,7 @@
 <div align="center"><pre> G U I D E S  0 1 . D E V S . S U R F </pre></div>
 
 <p align="center" style="font-size: 18px;">
-    <a href="https://guides01.devs.surf/">https://guides01.devs.surf/</a>
+    <a href="https://guides01.devs.surf/">Free Greek programming tutorials · Zone01 Athens Guides</a>
 </p>
 
 <p align="center">
