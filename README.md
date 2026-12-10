@@ -13,6 +13,8 @@
 
 This repository contains the source, content, and generation tooling for interactive slide‑deck lessons. The lesson content (prose, instructions, and exercises) is written entirely in Greek. Each lesson is a self‑contained HTML file, powered by a lightweight JavaScript engine that turns a simple API into a fully navigable, interactive course with quizzes, fill‑in‑the‑blank exercises, matching games, and progress tracking.
 
+The guides are independent study resources for the 01-edu Go Piscine and the Zone 01 Athens curriculum. For admissions and the terms of the tuition-free coding program, see the [official Zone01 Athens application guide](https://www.zone01.gr/how-to-apply).
+
 **Hosted at:** [https://guides01.devs.surf](https://guides01.devs.surf/) (custom domain, see `CNAME`), served via GitHub Pages from [avgerinos8.github.io/Zone01Guides](https://avgerinos8.github.io/Zone01Guides)
 
 ---
