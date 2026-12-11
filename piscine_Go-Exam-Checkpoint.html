@@ -6844,16 +6844,16 @@ $
             <div class="sol-line-content">import (</div>
           </div>
           <div class="sol-line">
-            <div class="sol-line-content"> "fmt"</div>
+            <div class="sol-line-content">	"fmt"</div>
           </div>
           <div class="sol-line">
-            <div class="sol-line-content"> "os"</div>
+            <div class="sol-line-content">	"os"</div>
           </div>
           <div class="sol-line">
-            <div class="sol-line-content"> "strconv"</div>
+            <div class="sol-line-content">	"strconv"</div>
           </div>
           <div class="sol-line">
-            <div class="sol-line-content"> "strings"</div>
+            <div class="sol-line-content">	"strings"</div>
           </div>
           <div class="sol-line">
             <div class="sol-line-content">)</div>
@@ -6862,181 +6862,166 @@ $
             <div class="sol-line-content"> </div>
           </div>
           <div class="sol-line">
+            <div class="sol-line-content">func findPairs(arr []int, targetSum int) [][]int {</div>
+          </div>
+          <div class="sol-line">
+            <div class="sol-line-content">	var pairs [][]int</div>
+          </div>
+          <div class="sol-line">
+            <div class="sol-line-content">	for i := 0; i &lt; len(arr); i++ {</div>
+          </div>
+          <div class="sol-line">
+            <div class="sol-line-content">		for j := i + 1; j &lt; len(arr); j++ {</div>
+          </div>
+          <div class="sol-line">
+            <div class="sol-line-content">			if arr[i]+arr[j] == targetSum {</div>
+          </div>
+          <div class="sol-line">
+            <div class="sol-line-content">				pairs = append(pairs, []int{i, j})</div>
+          </div>
+          <div class="sol-line">
+            <div class="sol-line-content">			}</div>
+          </div>
+          <div class="sol-line">
+            <div class="sol-line-content">		}</div>
+          </div>
+          <div class="sol-line">
+            <div class="sol-line-content">	}</div>
+          </div>
+          <div class="sol-line">
+            <div class="sol-line-content">	return pairs</div>
+          </div>
+          <div class="sol-line">
+            <div class="sol-line-content">}</div>
+          </div>
+          <div class="sol-line">
+            <div class="sol-line-content"> </div>
+          </div>
+          <div class="sol-line">
             <div class="sol-line-content">func main() {</div>
           </div>
           <div class="sol-line">
-            <div class="sol-line-content"> if len(os.Args) != 3 {</div>
+            <div class="sol-line-content">	if len(os.Args) != 3 {</div>
           </div>
           <div class="sol-line">
-            <div class="sol-line-content"> return</div>
+            <div class="sol-line-content">		fmt.Println("Invalid input.")</div>
           </div>
           <div class="sol-line">
-            <div class="sol-line-content"> }</div>
+            <div class="sol-line-content">		return</div>
           </div>
           <div class="sol-line">
-            <div class="sol-line-content"> </div>
-          </div>
-          <div class="sol-line">
-            <div class="sol-line-content"> arrStr := os.Args[1]</div>
-          </div>
-          <div class="sol-line">
-            <div class="sol-line-content"> targetStr := os.Args[2]</div>
+            <div class="sol-line-content">	}</div>
           </div>
           <div class="sol-line">
             <div class="sol-line-content"> </div>
           </div>
           <div class="sol-line">
-            <div class="sol-line-content"> target, err := strconv.Atoi(targetStr)</div>
+            <div class="sol-line-content">	arrStr := os.Args[1]</div>
           </div>
           <div class="sol-line">
-            <div class="sol-line-content"> if err != nil {</div>
-          </div>
-          <div class="sol-line">
-            <div class="sol-line-content"> fmt.Println("Invalid target sum.")</div>
-          </div>
-          <div class="sol-line">
-            <div class="sol-line-content"> return</div>
-          </div>
-          <div class="sol-line">
-            <div class="sol-line-content"> }</div>
+            <div class="sol-line-content">	targetStr := os.Args[2]</div>
           </div>
           <div class="sol-line">
             <div class="sol-line-content"> </div>
           </div>
           <div class="sol-line">
-            <div class="sol-line-content"> if !strings.HasPrefix(arrStr, "[") || !strings.HasSuffix(arrStr, "]") {</div>
+            <div class="sol-line-content">	target, err := strconv.Atoi(targetStr)</div>
           </div>
           <div class="sol-line">
-            <div class="sol-line-content"> fmt.Println("Invalid input.")</div>
+            <div class="sol-line-content">	if err != nil {</div>
           </div>
           <div class="sol-line">
-            <div class="sol-line-content"> return</div>
+            <div class="sol-line-content">		fmt.Println("Invalid target sum.")</div>
           </div>
           <div class="sol-line">
-            <div class="sol-line-content"> }</div>
+            <div class="sol-line-content">		return</div>
           </div>
           <div class="sol-line">
-            <div class="sol-line-content"> </div>
-          </div>
-          <div class="sol-line">
-            <div class="sol-line-content"> inner := arrStr[1 : len(arrStr)-1]</div>
+            <div class="sol-line-content">	}</div>
           </div>
           <div class="sol-line">
             <div class="sol-line-content"> </div>
           </div>
           <div class="sol-line">
-            <div class="sol-line-content"> var arr []int</div>
+            <div class="sol-line-content">	if !strings.HasPrefix(arrStr, "[") || !strings.HasSuffix(arrStr, "]") {</div>
           </div>
           <div class="sol-line">
-            <div class="sol-line-content"> if len(inner) &gt; 0 {</div>
+            <div class="sol-line-content">		fmt.Println("Invalid input.")</div>
           </div>
           <div class="sol-line">
-            <div class="sol-line-content"> parts := strings.Split(inner, ", ")</div>
+            <div class="sol-line-content">		return</div>
           </div>
           <div class="sol-line">
-            <div class="sol-line-content"> for _, part := range parts {</div>
-          </div>
-          <div class="sol-line">
-            <div class="sol-line-content"> num, err := strconv.Atoi(part)</div>
-          </div>
-          <div class="sol-line">
-            <div class="sol-line-content"> if err != nil {</div>
-          </div>
-          <div class="sol-line">
-            <div class="sol-line-content"> fmt.Printf("Invalid number: %s\n", part)</div>
-          </div>
-          <div class="sol-line">
-            <div class="sol-line-content"> return</div>
-          </div>
-          <div class="sol-line">
-            <div class="sol-line-content"> }</div>
-          </div>
-          <div class="sol-line">
-            <div class="sol-line-content"> arr = append(arr, num)</div>
-          </div>
-          <div class="sol-line">
-            <div class="sol-line-content"> }</div>
-          </div>
-          <div class="sol-line">
-            <div class="sol-line-content"> }</div>
+            <div class="sol-line-content">	}</div>
           </div>
           <div class="sol-line">
             <div class="sol-line-content"> </div>
           </div>
           <div class="sol-line">
-            <div class="sol-line-content"> used := make([]bool, len(arr))</div>
-          </div>
-          <div class="sol-line">
-            <div class="sol-line-content"> var pairs [][2]int</div>
+            <div class="sol-line-content">	inner := arrStr[1 : len(arrStr)-1]</div>
           </div>
           <div class="sol-line">
             <div class="sol-line-content"> </div>
           </div>
           <div class="sol-line">
-            <div class="sol-line-content"> for i := 0; i &lt; len(arr); i++ {</div>
+            <div class="sol-line-content">	var arr []int</div>
           </div>
           <div class="sol-line">
-            <div class="sol-line-content"> if used[i] {</div>
+            <div class="sol-line-content">	if len(inner) &gt; 0 {</div>
           </div>
           <div class="sol-line">
-            <div class="sol-line-content"> continue</div>
+            <div class="sol-line-content">		parts := strings.Split(inner, ", ")</div>
           </div>
           <div class="sol-line">
-            <div class="sol-line-content"> }</div>
+            <div class="sol-line-content">		for _, part := range parts {</div>
           </div>
           <div class="sol-line">
-            <div class="sol-line-content"> for j := i + 1; j &lt; len(arr); j++ {</div>
+            <div class="sol-line-content">			num, err := strconv.Atoi(part)</div>
           </div>
           <div class="sol-line">
-            <div class="sol-line-content"> if used[j] {</div>
+            <div class="sol-line-content">			if err != nil {</div>
           </div>
           <div class="sol-line">
-            <div class="sol-line-content"> continue</div>
+            <div class="sol-line-content">				fmt.Printf("Invalid number: %s\n", part)</div>
           </div>
           <div class="sol-line">
-            <div class="sol-line-content"> }</div>
+            <div class="sol-line-content">				return</div>
           </div>
           <div class="sol-line">
-            <div class="sol-line-content"> if arr[i]+arr[j] == target {</div>
+            <div class="sol-line-content">			}</div>
           </div>
           <div class="sol-line">
-            <div class="sol-line-content"> pairs = append(pairs, [2]int{i, j})</div>
+            <div class="sol-line-content">			arr = append(arr, num)</div>
           </div>
           <div class="sol-line">
-            <div class="sol-line-content"> used[i] = true</div>
+            <div class="sol-line-content">		}</div>
           </div>
           <div class="sol-line">
-            <div class="sol-line-content"> used[j] = true</div>
-          </div>
-          <div class="sol-line">
-            <div class="sol-line-content"> break</div>
-          </div>
-          <div class="sol-line">
-            <div class="sol-line-content"> }</div>
-          </div>
-          <div class="sol-line">
-            <div class="sol-line-content"> }</div>
-          </div>
-          <div class="sol-line">
-            <div class="sol-line-content"> }</div>
+            <div class="sol-line-content">	}</div>
           </div>
           <div class="sol-line">
             <div class="sol-line-content"> </div>
           </div>
           <div class="sol-line">
-            <div class="sol-line-content"> if len(pairs) == 0 {</div>
+            <div class="sol-line-content">	pairs := findPairs(arr, target)</div>
           </div>
           <div class="sol-line">
-            <div class="sol-line-content"> fmt.Println("No pairs found.")</div>
+            <div class="sol-line-content"> </div>
           </div>
           <div class="sol-line">
-            <div class="sol-line-content"> } else {</div>
+            <div class="sol-line-content">	if len(pairs) == 0 {</div>
           </div>
           <div class="sol-line">
-            <div class="sol-line-content"> fmt.Printf("Pairs with sum %d: %v\n", target, pairs)</div>
+            <div class="sol-line-content">		fmt.Println("No pairs found.")</div>
           </div>
           <div class="sol-line">
-            <div class="sol-line-content"> }</div>
+            <div class="sol-line-content">	} else {</div>
+          </div>
+          <div class="sol-line">
+            <div class="sol-line-content">		fmt.Printf("Pairs with sum %d: %v\n", target, pairs)</div>
+          </div>
+          <div class="sol-line">
+            <div class="sol-line-content">	}</div>
           </div>
           <div class="sol-line">
             <div class="sol-line-content">}</div>
